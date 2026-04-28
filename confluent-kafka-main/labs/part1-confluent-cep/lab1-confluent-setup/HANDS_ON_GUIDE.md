@@ -152,7 +152,7 @@
 
 4. Click on  **"Add Topic"**
    
-   ![Add Topic](./assets/add_topic.png)
+   ![Add Topic](./assets/add_input_topic.png)
 
 2. **Topic name:** `bank.cp.trans.v2`
 
@@ -175,6 +175,10 @@
 **What you'll do:** Create a topic to store fraud alerts.
 
 1. Click **"Create topic"**
+
+   ![Add Topic](./assets/add_input_topic.png)
+
+   ![Topic Name and Partition](./assets/add_output_topic.png)
 
 2. **Topic name:** `bank.fraud.cp.results.v1`
 
@@ -259,9 +263,15 @@
 
 1. Click **"Add Data Contract"**
 
+   ![Add Data Contract](./assets/add_data_contract.png)
+
 2. **Subject:** `bank.fraud.cp.results.v1-value`
 
+   ![Name Data Contract](./assets/name_data_contract_for_fraud_alert_schema.png)
+
 3. **Schema type:** `JSON`
+
+   ![Select JSON Schema](./assets/select_json_schema_for_fraud_alert.png)
 
 4. **Schema:** Copy from [`fraud-alert-agent.schema.json`](../../../confluent-setup/schemas/fraud-alert-agent.schema.json)
 
