@@ -113,23 +113,23 @@ This is physically impossible and indicates fraud. Your system will detect these
 **Kafka API Key:**
 1. Go to your hamberger menu → click on **"API keys"** 
 ![API keys](./assets/api_keys.png)
-2. Click **"Create key"**
-![API keys](./assets/add_apikey.png)
+2. Click **"Add Apikey"**
+![add_apikey](./assets/add_apikey.png)
 3. Select my account for api key and click next
-![API keys](./assets/select_account_for_apikey.png)
+![select_account_for_apikey](./assets/select_account_for_apikey.png)
 4. Select resource scope for API key → **"Kafka Cluster**
 5. Specify Kafka cluster and environment 
-![API keys](./assets/select_resource_kafka_group_for_apikey.png)
+![select_resource_kafka_group_for_apikey](./assets/select_resource_kafka_group_for_apikey.png)
 6. Add a name and description to help identify this API key in the future.
 Name & Description: `fraud-detection-app`
 5. Click **"Create Api Key"**
-![API keys](./assets/add_name_and_discription_kafka_key.png)
+![add_name_and_discription_kafka_key](./assets/add_name_and_discription_kafka_key.png)
 6. **⚠️ IMPORTANT:** Download and save the key and secret (you can't retrieve them later)
 
 **Schema Registry API Key:**
 1. Go to your hamberger menu → click on **"API keys"** 
 ![API keys](./assets/api_keys.png)
-2. Click **"Create key"**
+2. Click **"Add Apikey"**
 ![API keys](./assets/add_apikey.png)
 3. Select my account for api key and click next
 ![API keys](./assets/select_account_for_apikey.png)
