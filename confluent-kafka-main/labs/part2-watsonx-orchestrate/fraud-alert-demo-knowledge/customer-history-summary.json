@@ -1,0 +1,82 @@
+{
+  "generatedFrom": "confluent-setup/data/test_mixed_transactions.csv",
+  "purpose": "Compact customer history summaries for watsonx Orchestrate fraud alert demo confidence explanations",
+  "profiles": [
+    {
+      "cardHash": "CARD_ALICE_001",
+      "accountId": "acct-alice-001",
+      "historySize": 2,
+      "recentLocations": ["New York, US"],
+      "usualCountries": ["US"],
+      "typicalAmountRange": {
+        "min": 12.75,
+        "max": 45.50
+      },
+      "typicalMerchants": ["NYC Coffee Shop", "NYC Bakery"],
+      "typicalMccs": ["5814", "5462"],
+      "historySummary": "Small local everyday purchases in New York.",
+      "confidenceHints": {
+        "increaseConfidenceWhen": [
+          "new country appears",
+          "distance jump is large within minutes",
+          "amount is far above 45.50"
+        ],
+        "decreaseConfidenceWhen": [
+          "transaction remains in New York",
+          "amount stays near normal small-purchase range",
+          "merchant pattern looks local and routine"
+        ]
+      }
+    },
+    {
+      "cardHash": "CARD_DAVID_004",
+      "accountId": "acct-david-004",
+      "historySize": 2,
+      "recentLocations": ["Miami, US", "Tokyo, JP"],
+      "usualCountries": ["US"],
+      "typicalAmountRange": {
+        "min": 450.00,
+        "max": 450.00
+      },
+      "typicalMerchants": ["Miami Hotel"],
+      "typicalMccs": ["7011"],
+      "historySummary": "Baseline shows Miami activity, then a sudden Tokyo luxury purchase 10 minutes later.",
+      "confidenceHints": {
+        "increaseConfidenceWhen": [
+          "alert shows Miami to Tokyo style impossible travel",
+          "new international location appears outside baseline",
+          "amount is far above the existing hotel transaction"
+        ],
+        "decreaseConfidenceWhen": [
+          "later transactions consistently show valid international travel context",
+          "merchant and location become part of normal history over time"
+        ]
+      }
+    },
+    {
+      "cardHash": "CARD_EVE_005",
+      "accountId": "acct-eve-005",
+      "historySize": 2,
+      "recentLocations": ["Seattle, US", "Sydney, AU"],
+      "usualCountries": ["US"],
+      "typicalAmountRange": {
+        "min": 78.90,
+        "max": 78.90
+      },
+      "typicalMerchants": ["Seattle Market"],
+      "typicalMccs": ["5411"],
+      "historySummary": "Baseline shows ordinary Seattle spend followed by a rapid Sydney electronics purchase.",
+      "confidenceHints": {
+        "increaseConfidenceWhen": [
+          "alert shows US to Australia jump in minutes",
+          "merchant type shifts from routine market spend to electronics",
+          "amount is far above 78.90"
+        ],
+        "decreaseConfidenceWhen": [
+          "future history supports normal travel to Australia",
+          "electronics spending becomes part of a stable customer pattern"
+        ]
+      }
+    }
+  ]
+}
