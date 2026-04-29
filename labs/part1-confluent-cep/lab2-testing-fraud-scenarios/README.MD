@@ -176,9 +176,14 @@ cat ../confluent-setup/data/test_mixed_transactions.csv
 
 **Why:** Populate your system with test data to trigger fraud detection.
 
-Run the producer:
+Run the script that will display the alerts as they are consumed:
 ```bash
-python3 produce_test_with_current_time.py
+python3 consume_fraud_alerts.py
+```
+
+Open up a new terminal and run the producer:
+```bash
+python3 produce_test_with_current_time.py --csv-file ../confluent-setup/data/test_mixed_transactions.csv
 ```
 
 **What this does:**
@@ -254,7 +259,7 @@ You can monitor in Confluent Cloud:
 
 **Why:** Verify your fraud detection system caught the impossible travel patterns.
 
-Run the consumer:
+Navigate back to your terminal where `consumer_fraud_alerts.py` is running:
 ```bash
 python3 consume_fraud_alerts.py
 ```
