@@ -370,20 +370,6 @@ Each alert contains:
 
 ---
 
-### 4.3 Check Schema Validation
-
-**Why:** Ensure all messages conform to registered schemas.
-
-1. Go to **Schema Registry** → **Schemas**
-2. Click on `bank.fraud.transactions.value`
-3. Check **"Usage"** tab:
-   - Messages validated: 2
-   - Validation errors: 0
-
-✅ **Checkpoint:** All messages passed schema validation.
-
----
-
 ## Step 5: Advanced Testing (Optional, 10 minutes)
 
 ### 5.1 Test Edge Cases
