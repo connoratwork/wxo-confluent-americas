@@ -164,11 +164,44 @@ This lab extends the Part 1 fraud detection flow with an AI-powered fraud review
 
 8. **⚠️ IMPORTANT:** Download and save the key and secret (you can't retrieve them later)
 
-✅ **Checkpoint:** You have saved 4 values:
+---
+
+### 1.4 Get Connection Endpoints
+
+**What you'll do:** Retrieve the connection URLs needed for your applications.
+
+##### Get Kafka Bootstrap Server
+
+1. Navigate to your **Environment**
+
+2. Go to your **Cluster**
+
+3. Copy the link under **"Bootstrap server"**
+
+   Example: `pkc-xxxxx.us-east-1.aws.confluent.cloud:9092`
+
+   ![get_kafka_bootstrap](./images/get_kafka_bootstrap.png)
+
+
+##### Get Schema Registry URL
+
+1. Navigate to your **Environment**
+
+2. Click on **"Schema Registry"**
+
+3. Copy the link under **"Endpoints"**
+
+   Example: `https://psrc-xxxxx.us-east-1.aws.confluent.cloud`
+
+   ![get_sr_url](./images/get_sr_url.png)
+
+✅ **Checkpoint:** You have saved 6 values:
 - Kafka API Key
 - Kafka API Secret
 - Schema Registry API Key
 - Schema Registry API Secret
+- Kafka Bootstrap Server URL
+- Schema Registry URL
 
 > 💾 **Best Practice:** Store these credentials in a password manager or secure vault. Never commit them to version control.
 

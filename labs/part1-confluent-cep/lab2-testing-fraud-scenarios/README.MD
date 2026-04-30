@@ -143,6 +143,12 @@ RESULT_MODE=stdout
 RESULT_TOPIC=bank.fraud.transactions
 ```
 
+**Where to find each value:**
+- `KAFKA_BOOTSTRAP_SERVERS`: [Lab 1 → Section 1.4 → Get Kafka Bootstrap Server](../lab1-confluent-setup/README.MD#14-get-connection-endpoints)
+- `KAFKA_API_KEY` & `KAFKA_API_SECRET`: [Lab 1 → Section 1.3 → Kafka API Key](../lab1-confluent-setup/README.MD#13-create-api-keys)
+- `SCHEMA_REGISTRY_URL`: [Lab 1 → Section 1.4 → Get Schema Registry URL](../lab1-confluent-setup/README.MD#14-get-connection-endpoints)
+- `SCHEMA_REGISTRY_API_KEY` & `SCHEMA_REGISTRY_API_SECRET`: [Lab 1 → Section 1.3 → Schema Registry API Key](../lab1-confluent-setup/README.MD#13-create-api-keys)
+
 ---
 
 ## Step 2: Send Test Transactions
