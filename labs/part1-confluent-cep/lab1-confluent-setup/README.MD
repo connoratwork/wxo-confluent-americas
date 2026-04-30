@@ -271,7 +271,7 @@ Now let's Create a Data Contract
 
    ![Select JSON Schema](./images/select_json_schema_8.png)
 
-9. **Schema:** Copy from [`fraud-alert-agent.schema.json`](../../../confluent-setup/schemas/fraud-alert-input.schema.json)
+9. **Schema:** Copy from [`fraud-alert-input.schema.json`](../../../confluent-setup/schemas/fraud-alert-input.schema.json)
 
 10. Click **"Create"**
 
@@ -623,6 +623,7 @@ Click **"Run"** to start the query.
 2. Verify these topics exist:
    - `bank.transactions`
    - `bank.fraud.transactions`
+   - `agent.fraud.response`
 3. Click on each topic and check:
    - Partitions: 1
    - Messages: 0 (no data yet)
@@ -636,8 +637,10 @@ Click **"Run"** to start the query.
 
 1. Go to **"Schema Registry"** → **"Schemas"**
 2. Verify these schemas exist:
-   - `bank.transactions.value` (version 1)
-   - `bank.fraud.transactions.value` (version 1)
+   - `bank.transactions-value` (version 1)
+   - `bank.fraud.transactions-value` (version 1)
+   - `agent.fraud.response-value`
+   (version 1)
 3. Click on each schema and verify:
    - Type: JSON
    - Compatibility: BACKWARD (default)
@@ -668,6 +671,11 @@ You now have a **production-ready fraud detection system**:
 - Schema: Validates fraud alerts
 - Ready for downstream consumers
 
+✅ **Agent Response Layer**
+- Topic: `agent.fraud.response`
+- Schema: Validates agent responses
+- Ready to receive AI-powered fraud analysis results
+
 ### What Happens Next
 
 When transaction events arrive:
@@ -677,6 +685,9 @@ When transaction events arrive:
 4. **Detection:** Impossible travel patterns trigger alerts
 5. **Output:** Fraud alerts written to `bank.fraud.transactions`
 6. **Action:** Downstream systems consume alerts and take action
+6. **AI Analysis:** WatsonX Orchestrate agents consume fraud alerts for intelligent review
+7. **Response:** Agent decisions written to `agent.fraud.response`
+8. **Action:** Downstream systems consume agent responses and take action
 
 ---
 
