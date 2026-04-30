@@ -705,7 +705,7 @@ When transaction events arrive:
 - Generate customer notifications
 - Create case management tickets
 
-[Go to Lab 2 →](../lab2-testing-fraud-scenarios/README.md)
+[Go to Lab 2 →](../lab2-testing-fraud-scenarios/README.MD)
 
 ---
 
@@ -718,4 +718,3 @@ When transaction events arrive:
 
 ---
 
-**Ready for Lab 2?** → [Testing Fraud Detection Scenarios](../lab2-testing-fraud-scenarios/README.md)
