@@ -221,12 +221,22 @@ Topic: bank.transactions
 Confirm messages arrived in Kafka:
 
 1. Go to Confluent Cloud → **Topics** → `bank.transactions`
+
+   ![bank_transcation_topic](./images/bank_transcation_topic.png)
+
 2. Click **"Messages"** tab
+
+
 3. You should see 10 messages
+
+   ![transcation_message](./images/transcation_message.png)
+
 4. Click on a message to view details:
    - Key: `CARD_ALICE_001` (or similar)
    - Value: JSON with transaction details
    - Timestamp: Recent (within last few minutes)
+
+   ![message_details](./images/message_details.png)   
 
 ---
 
@@ -277,9 +287,17 @@ Press `Ctrl+C` to stop the consumer.
 ### 3.3 Verify in Confluent Cloud
 
 1. Go to **Topics** → `bank.fraud.transactions`
+
+   ![bank_fraud](./images/bank_fraud.png)  
+
 2. Click **"Messages"** tab
 3. You should see 2 fraud alert messages
+
+   ![fraud_message](./images/fraud_message.png)  
+
 4. Click on a message to view the fraud alert details
+
+   ![fraud_message_details](./images/fraud_message_details.png)  
 
 ---
 
