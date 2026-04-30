@@ -367,5 +367,3 @@ Upon successful completion of this lab, you will have:
 ## Next Steps
 
 **Ready for Part 2?** → [watsonx Orchestrate Agent Integration](../../part2-watsonx-orchestrate/README.md)
-
----

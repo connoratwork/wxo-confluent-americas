@@ -42,8 +42,8 @@ This lab extends the Part 1 fraud detection flow with an AI-powered fraud review
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
-│                      Confluent Cloud Platform                    │
-│                                                                  │
+│                      Confluent Cloud Platform                   │
+│                                                                 │
 │  ┌────────────────────────────────────────────────────────────┐ │
 │  │  INPUT: Card Transaction Stream                            │ │
 │  │  Topic: bank.transactions                                  │ │
@@ -51,17 +51,17 @@ This lab extends the Part 1 fraud detection flow with an AI-powered fraud review
 │  │  • ATM withdrawals                                         │ │
 │  │  • Online purchases                                        │ │
 │  └──────────────────────┬─────────────────────────────────────┘ │
-│                         │                                        │
-│                         ▼                                        │
+│                         │                                       │
+│                         ▼                                       │
 │  ┌────────────────────────────────────────────────────────────┐ │
 │  │  PROCESSING: Flink SQL Fraud Detection Engine              │ │
 │  │  • Analyzes transaction patterns in real-time              │ │
 │  │  • Detects impossible travel (same card, distant locations)│ │
 │  │  • Calculates distance and speed between transactions      │ │
-│  │  • Applies business rules (300km, 800km/h thresholds)     │ │
+│  │  • Applies business rules (300km, 800km/h thresholds)      │ │
 │  └──────────────────────┬─────────────────────────────────────┘ │
-│                         │                                        │
-│                         ▼                                        │
+│                         │                                       │
+│                         ▼                                       │
 │  ┌────────────────────────────────────────────────────────────┐ │
 │  │  OUTPUT: Fraud Alert Stream                                │ │
 │  │  Topic: bank.fraud.transactions                            │ │
@@ -259,7 +259,7 @@ Now let's Create a Data Contract
 
    ![Select JSON Schema](./images/select_json_schema_11.png)
 
-12. **Schema:** Copy from [`card-present-transaction-v2.schema.json`](../../../confluent-setup/schemas/card-present-transaction-v2.schema.json)
+12. **Schema:** Copy from [`card-present-transaction.schema.json`](../../../confluent-setup/schemas/card-present-transaction.schema.json)
 
 > ⚠️ **Critical:** `eventTime` must be `"type": "integer"` (not string) for Flink compatibility.
 
@@ -738,7 +738,7 @@ When transaction events arrive:
 - Generate customer notifications
 - Create case management tickets
 
-[Go to Lab 2 →](../lab2-testing-fraud-scenarios/README.MD)
+[Go to Lab 2 →](../lab2-testing-fraud-scenarios/README.md)
 
 ---
 
