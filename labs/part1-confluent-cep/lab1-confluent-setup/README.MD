@@ -30,10 +30,9 @@ By completing this lab, you will learn how to:
 Before starting Lab 1, ensure you have:
 
 - A **Confluent Cloud account** - [Sign up for free trial](https://www.confluent.io/confluent-cloud/tryfree/)
+- **VS Code** code editor installed
 - Basic understanding of SQL (SELECT, JOIN, WHERE clauses)
 - Familiarity with JSON data structures
-
-**Time Commitment:** 90-120 minutes | **Difficulty:** Intermediate
 
 ---
 
@@ -77,7 +76,7 @@ This lab extends the Part 1 fraud detection flow with an AI-powered fraud review
 
 ## 📝 Lab Steps
 
-## Step 1: Environment Setup (15 minutes)
+## Step 1: Environment Setup
 
 ### 1.1 Create Confluent Cloud Environment
 
@@ -115,17 +114,17 @@ This lab extends the Part 1 fraud detection flow with an AI-powered fraud review
 
 ##### Kafka API Key
 
-1. Go to your hamburger menu → click on **"API keys"**
+1. Go to your **"Hamburger"** menu on top right corner  → click on **"API keys"**
 
    ![API keys](./images/api_key.png)
 
 2. Click **"Create key"**
 
-   ![Add API Key](./images/add_apikey.png)
+   ![Select Resource Kafka Group for API Key](./images/add_apikey.png)
 
-3. Select my account for api key and click next
+3. Select **"My Account"** for api key and click **"Next"**
 
-   ![Select Account for API Key](./images/select_account_for_apikey.png)
+   ![Select Resource Kafka Group for API Key](./images/select_account_for_apikey.png)
 
 4. Select resource scope for API key → **"Kafka Cluster"**
 
@@ -133,7 +132,7 @@ This lab extends the Part 1 fraud detection flow with an AI-powered fraud review
 
    ![Select Resource Kafka Group for API Key](./images/select_resource_kafka_group_for_apikey.png)
 
-6. Add a name and description to help identify this API key in the future.  
+6. Add a name and description to help identify this API key in the future.
    Name & Description: `fraud-detection-app`
 
 7. Click **"Create Api Key"**
@@ -144,25 +143,19 @@ This lab extends the Part 1 fraud detection flow with an AI-powered fraud review
 
 ##### Schema Registry API Key
 
-1. Go to your hamburger menu → click on **"API keys"**
-
-   ![API keys](./images/api_key.png)
+1. Go to your **"Hamburger"** menu on top right corner → click on **"API keys"**
 
 2. Click **"Create key"**
 
-   ![Add API Key](./images/add_apikey.png)
-
-3. Select my account for api key and click next
-
-   ![Select Account for API Key](./images/select_account_for_apikey.png)
+3. Select **"My Account"** for api key and click **"Next"**
 
 4. Select resource scope for API key → **"Schema Registry"**
 
-5. Specify **"Environment"** click **"Next**"
+5. Specify **"Environment"** click **"Next"**
 
    ![Select Resource SR Group for API Key](./images/select_resource_sr_group_for_apikey.png)
 
-6. Add a name and description to help identify this API key in the future.  
+6. Add a name and description to help identify this API key in the future.
    Name & Description: `fraud-detection-schema`
 
 7. Click **"Create Api Key"**
@@ -181,9 +174,9 @@ This lab extends the Part 1 fraud detection flow with an AI-powered fraud review
 
 ---
 
-## Step 2: Topic and Schema Setup (20 minutes)
+## Step 2: Topic and Schema Setup
 
-### 2.1 Create Input Topic
+### 2.1 Create Transaction Topic and Register Transaction Schema
 
 **What you'll do:** Create a topic to receive card transaction events.
 
@@ -209,25 +202,50 @@ This lab extends the Part 1 fraud detection flow with an AI-powered fraud review
 
 7. Click **"Create with defaults"**
 
-   ![Topic Name and Partition](./images/topic_name_partition.png)
+   ![Name Topic](./images/name_input_topic.png)
 
 **Topic Configuration:**
 - Retention: 7 days (default)
 - Cleanup policy: delete (default)
 
-✅ **Checkpoint:** Topic `bank.transactions` appears in your topics list.
+
+Now let's Create a Data Contract
+
+
+8. Select **"Add for topic message values"** 
+
+9. Click **"Add Data Contract"**
+
+   ![Add Topic](./images/add_data_contract.png)
+
+10. **Subject:** `bank.transactions-value`
+
+   ![Name Data Contract](./images/name_data_contract_transcation.png)
+
+11. **Schema type:** `JSON`
+
+   ![Select JSON Schema](./images/select_json_schema_11.png)
+
+12. **Schema:** Copy from [`card-present-transaction-v2.schema.json`](../../../confluent-setup/schemas/card-present-transaction-v2.schema.json)
+
+> ⚠️ **Critical:** `eventTime` must be `"type": "integer"` (not string) for Flink compatibility.
+
+13. Click **"Create"**
+
+✅ **Checkpoint:** 
+
+Topic `bank.transactions` appears in your topics list.
+
+Schema `bank.transactions-value` shows version 1.
+
 
 ---
 
-### 2.2 Create Output Topic
+### 2.2 Create Output Topic and Register Fraud Alert Schema
 
 **What you'll do:** Create a topic to store fraud alerts.
 
 1. Click **"Create topic"**
-
-   ![Add Topic](./images/add_input_topic_1.png)
-
-   ![Topic Name and Partition](./images/add_output_topic.png)
 
 2. **Topic name:** `bank.fraud.transactions`
 
@@ -235,7 +253,33 @@ This lab extends the Part 1 fraud detection flow with an AI-powered fraud review
 
 4. Click **"Create with defaults"**
 
-✅ **Checkpoint:** Topic `bank.fraud.transactions` appears in your topics list.
+   ![Add Output Topic](./images/name_output_topic.png)
+
+Now let's Create a Data Contract
+
+5. Select **"Add for topic message values"** 
+
+6. Click **"Add Data Contract"**
+
+   ![Add Topic](./images/add_data_contract_5.png)
+
+7. **Subject:** `bank.fraud.transactions-value`
+
+   ![Name Data Contract](./images/name_data_contract_for_fraud_alert_schema.png)
+
+8. **Schema type:** `JSON`
+
+   ![Select JSON Schema](./images/select_json_schema_8.png)
+
+9. **Schema:** Copy from [`fraud-alert-agent.schema.json`](../../../confluent-setup/schemas/fraud-alert-input.schema.json)
+
+10. Click **"Create"**
+
+✅ **Checkpoint:** 
+
+Topic `bank.fraud.transactions` appears in your topics list.
+
+Schema `bank.fraud.transactions-value` shows version 1.
 
 ---
 
@@ -245,139 +289,45 @@ This lab extends the Part 1 fraud detection flow with an AI-powered fraud review
 
 1. Click **"Create topic"**
 
-   ![Add Topic](./images/add_input_topic_1.png)
-
-   ![Topic Name and Partition](./images/add_output_topic.png)
-
 2. **Topic name:** `agent.fraud.response`
 
 3. **Partitions:** `1`
 
 4. Click **"Create with defaults"**
 
-✅ **Checkpoint:** Topic `agent.fraud.response` appears in your topics list.
+   ![Add Agent Topic](./images/name_agent_topic.png)
+
+Now let's Create a Data Contract
+
+5. Select **"Add for topic message values"** 
+
+6. Click **"Add Data Contract"**
+
+   ![Add Topic](./images/add_data_contract_5.png)
+
+7. **Subject:** `agent.fraud.response-value`
+
+   ![Name Data Contract](./images/name_data_contract_for_agent_response.png)
+
+8. **Schema type:** `JSON`
+
+   ![Select JSON Schema](./images/select_json_schema_8.png)
+
+9. **Schema:** Copy from [`fraud-alert-agent.schema.json`](../../../confluent-setup/schemas/fraud-alert-agent.schema.json)
+
+10. Click **"Create"**
+
+
+✅ **Checkpoint:** 
+
+Topic `agent.fraud.response` appears in your topics list.
+
+Schema `agent.fraud.response-value` shows version 1.
+
 
 ---
 
-### 2.4 Register Transaction Schema
-
-**What you'll do:** Define the structure for transaction events.
-
-1. Go inside **Environment** → **Cluster** → Go to **"Schema Registry"**
-
-   ![Schema Registry](./images/schema_registry.png)
-
-2. Click **"Add Data Contract"**
-
-   ![Add Data Contract](./images/add_data_contract_2.png)
-
-3. **Subject:** `bank.transactions.value`
-
-   ![Name Data Contract](./images/name_data_contract_transcation.png)
-
-4. **Schema type:** `JSON`
-
-   ![Select JSON Schema](./images/select_json_schema.png)
-
-5. **Schema:** Copy from [`card-present-transaction-v2.schema.json`](../../../confluent-setup/schemas/card-present-transaction-v2.schema.json)
-
-**Key Schema Fields:**
-```json
-{
-  "type": "object",
-  "properties": {
-    "eventTime": {
-      "type": "integer",
-      "description": "Transaction timestamp in milliseconds since epoch"
-    },
-    "cardHash": {
-      "type": "string",
-      "description": "Tokenized card identifier (PCI compliant)"
-    },
-    "merchantLat": {
-      "type": "number",
-      "description": "Merchant location latitude"
-    },
-    "merchantLon": {
-      "type": "number",
-      "description": "Merchant location longitude"
-    },
-    "amount": {
-      "type": "number"
-    },
-    "merchantCity": {
-      "type": "string"
-    },
-    "merchantCountry": {
-      "type": "string"
-    }
-  }
-}
-```
-
-> ⚠️ **Critical:** `eventTime` must be `"type": "integer"` (not string) for Flink compatibility.
-
-6. Click **"Create"**
-
-✅ **Checkpoint:** Schema `bank.transactions.value` shows version 1.
-
----
-
-### 2.5 Register Fraud Alert Schema
-
-**What you'll do:** Define the structure for fraud alerts.
-
-1. Click **"Add Data Contract"**
-
-   ![Add Data Contract](./images/add_data_contract_1.png)
-
-2. **Subject:** `bank.fraud.transactions.value`
-
-   ![Name Data Contract](./images/name_data_contract_for_fraud_alert_schema.png)
-
-3. **Schema type:** `JSON`
-
-   ![Select JSON Schema](./images/select_json_schema.png)
-
-4. **Schema:** Copy from [`fraud-alert-agent.schema.json`](../../../confluent-setup/schemas/fraud-alert-agent.schema.json)
-
-**Key Schema Fields:**
-```json
-{
-  "type": "object",
-  "properties": {
-    "cardHash": {
-      "type": "string"
-    },
-    "alertMessage": {
-      "type": "string"
-    },
-    "distanceKm": {
-      "type": "number"
-    },
-    "speedKmh": {
-      "type": "number"
-    },
-    "timeMinutes": {
-      "type": "number"
-    },
-    "firstLocation": {
-      "type": "string"
-    },
-    "secondLocation": {
-      "type": "string"
-    }
-  }
-}
-```
-
-5. Click **"Create"**
-
-✅ **Checkpoint:** Schema `bank.fraud.transactions.value` shows version 1.
-
----
-
-## Step 3: Flink SQL Setup (30 minutes)
+## Step 3: Flink SQL Setup
 
 ### 3.1 Create Flink Compute Pool
 
@@ -417,11 +367,7 @@ This lab extends the Part 1 fraud detection flow with an AI-powered fraud review
 
 2. Click **"Flink"** 
 
-![click_flink](./images/click_flink.png)
-
 3. Go to **"Compute pools"** tab
-
-![click_compute_pool](./images/click_compute_pool.png)
 
 4. Select your compute pool: `fraud-detection-pool`
 
@@ -656,7 +602,7 @@ Click **"Run"** to start the query.
 
 ---
 
-## Step 4: Verification (15 minutes)
+## Step 4: Verification
 
 ### 4.1 Check Flink Statement Status
 
@@ -675,8 +621,8 @@ Click **"Run"** to start the query.
 
 1. Go to **"Topics"**
 2. Verify these topics exist:
-   - ✅ `bank.transactions`
-   - ✅ `bank.fraud.transactions`
+   - `bank.transactions`
+   - `bank.fraud.transactions`
 3. Click on each topic and check:
    - Partitions: 1
    - Messages: 0 (no data yet)
@@ -690,8 +636,8 @@ Click **"Run"** to start the query.
 
 1. Go to **"Schema Registry"** → **"Schemas"**
 2. Verify these schemas exist:
-   - ✅ `bank.transactions.value` (version 1)
-   - ✅ `bank.fraud.transactions.value` (version 1)
+   - `bank.transactions.value` (version 1)
+   - `bank.fraud.transactions.value` (version 1)
 3. Click on each schema and verify:
    - Type: JSON
    - Compatibility: BACKWARD (default)
@@ -749,113 +695,6 @@ When transaction events arrive:
 - Create case management tickets
 
 [Go to Lab 2 →](../lab2-testing-fraud-scenarios/README.md)
-
----
-
-## 💼 Real-World Applications
-
-The skills you learn in this lab are directly applicable to:
-
-- **Financial Services**: Credit card fraud, wire transfer monitoring, account takeover detection
-- **E-commerce**: Payment fraud, account abuse, promotional fraud
-- **Gaming**: Cheating detection, bot identification, account sharing
-- **IoT**: Anomaly detection in sensor data, predictive maintenance
-- **Cybersecurity**: Intrusion detection, threat intelligence, log analysis
-
----
-
-## 📖 Key Technologies
-
-### Confluent Cloud
-- Fully managed Apache Kafka service
-- Enterprise-grade reliability and scalability
-- Built-in monitoring and alerting
-
-### Apache Flink
-- Industry-leading stream processing engine
-- SQL interface for easy development
-- Exactly-once processing guarantees
-
-### Schema Registry
-- Centralized schema management
-- Data validation and evolution
-- Compatibility checking
-
----
-
-## 📚 Key Concepts Learned
-
-### 1. Event-Time Processing
-- Used `eventTime` (when transaction occurred) not processing time
-- Added watermarks to handle late events
-- Critical for accurate fraud detection
-
-### 2. Stream-Stream Joins
-- Self-joined transaction stream with itself
-- Found patterns within same data source
-- Powerful technique for correlation
-
-### 3. Temporal Windows
-- 2-hour window for fraud detection
-- Balance between catching fraud and false positives
-- Configurable based on business needs
-
-### 4. Schema Evolution
-- JSON Schema for validation
-- Version control for schema changes
-- Backward compatibility ensures no breaking changes
-
-### 5. Continuous Queries
-- Flink SQL runs 24/7
-- Processes all new events automatically
-- No batch jobs or manual triggers needed
-
----
-
-## 🐛 Troubleshooting
-
-### Query Won't Start
-
-**Error:** "Table not found"
-- **Cause:** Topic doesn't exist or isn't visible to Flink
-- **Solution:** Verify topic exists in Topics list, refresh SQL workspace
-
-**Error:** "Column not found: event_ts"
-- **Cause:** ALTER TABLE statements not run
-- **Solution:** Run Step 3.4 and 3.5 again
-
-### Schema Registration Fails
-
-**Error:** "Invalid JSON"
-- **Cause:** Syntax error in schema
-- **Solution:** Copy schema exactly from repository files
-
-**Error:** "Incompatible schema"
-- **Cause:** Trying to update existing schema with breaking change
-- **Solution:** Create new schema version or delete old version
-
-### Flink Compute Pool Issues
-
-**Error:** "No compute pools available"
-- **Cause:** Pool not created or not running
-- **Solution:** Create pool in Step 3.1, wait for "Running" status
-
-### API Key Issues
-
-**Error:** "Authentication failed"
-- **Cause:** Incorrect API key or secret
-- **Solution:** Regenerate API keys and update configuration
-
----
-
-## 💡 Best Practices
-
-1. **Always use event time** for fraud detection (not processing time)
-2. **Set appropriate watermarks** (2 minutes is good default)
-3. **Use Schema Registry** to prevent bad data
-4. **Monitor Flink metrics** for performance issues
-5. **Test with realistic data** before production
-6. **Document threshold values** for business review
 
 ---
 
