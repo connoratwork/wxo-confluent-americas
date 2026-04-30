@@ -629,7 +629,7 @@ Click **"Run"** to start the query.
    - Messages: 0 (no data yet)
    - Schema: Registered
 
-✅ **Checkpoint:** Both topics show correct configuration.
+✅ **Checkpoint:** All topics show correct configuration.
 
 ---
 
@@ -646,7 +646,7 @@ Click **"Run"** to start the query.
    - Compatibility: BACKWARD (default)
    - No validation errors
 
-✅ **Checkpoint:** Both schemas are registered and valid.
+✅ **Checkpoint:** All schemas are registered and valid.
 
 ---
 
