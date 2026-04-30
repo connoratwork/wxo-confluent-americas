@@ -29,9 +29,32 @@ By completing this lab, you will learn how to:
 Before starting Lab 2, ensure you have completed:
 
 - **[Lab 1](../lab1-confluent-setup/README.md)** - Confluent Cloud setup with running Flink query
-- [Install uv in your local system](https://docs.astral.sh/uv/getting-started/installation/)
+- **uv package manager** - Install using the instructions below
 - Terminal/command line access
 - A code editor (VS Code, PyCharm, etc.) (Optional)
+
+### Installing uv
+
+**macOS/Linux:**
+
+Use curl to download and execute the installation script:
+```bash
+curl -LsSf https://astral.sh/uv/install.sh | sh
+```
+
+If your system doesn't have curl, use wget:
+```bash
+wget -qO- https://astral.sh/uv/install.sh | sh
+```
+
+**Windows:**
+
+Use PowerShell to download and execute the installation script:
+```powershell
+powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+```
+
+For more installation options, see the [official uv documentation](https://docs.astral.sh/uv/getting-started/installation/).
 
 ---
 
