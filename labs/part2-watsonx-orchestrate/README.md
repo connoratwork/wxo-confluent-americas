@@ -32,7 +32,6 @@ Before starting Part 2, ensure you have completed:
 - **[Part 1](../part1-confluent-cep/README.md)** - Confluent fraud detection pipeline
 - A working fraud detection pipeline with alerts flowing to the Kafka results topic
 - Access to a **watsonx Orchestrate instance**
-- A valid **API key** that can be exchanged for a bearer token
 
 You should also have the Python consumer application available in [`consumer-app`](../../consumer-app).
 

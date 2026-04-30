@@ -83,7 +83,6 @@ Before starting this bootcamp, ensure you have:
 ### Required Accounts
 - **Confluent Cloud account** - [Sign up for free trial](https://www.confluent.io/confluent-cloud/tryfree/)
 - **watsonx Orchestrate instance** - Access to IBM watsonx Orchestrate
-- **IBM Cloud API key** - For watsonx Orchestrate authentication
 
 ### Technical Requirements
 - **uv package manager** - [Installation instructions](#installing-uv)
@@ -157,7 +156,7 @@ This bootcamp is divided into two main parts, each containing hands-on labs:
 
 Build a real-time fraud detection pipeline using Confluent Cloud and Flink SQL.
 
-#### [Lab 1: Confluent Cloud Setup](labs/part1-confluent-cep/lab1-confluent-setup/README.MD)
+#### [Lab 1: Confluent Cloud Setup](labs/part1-confluent-cep/lab1-confluent-setup/README.md)
 
 Set up your Confluent Cloud environment and deploy a Flink SQL fraud detection query.
 
@@ -174,7 +173,7 @@ Set up your Confluent Cloud environment and deploy a Flink SQL fraud detection q
 - Flink SQL query detecting impossible travel patterns
 - Schema Registry with validated data contracts
 
-#### [Lab 2: Testing Fraud Detection Scenarios](labs/part1-confluent-cep/lab2-testing-fraud-scenarios/README.MD)
+#### [Lab 2: Testing Fraud Detection Scenarios](labs/part1-confluent-cep/lab2-testing-fraud-scenarios/README.md)
 
 Test your fraud detection pipeline with realistic transaction data.
 
