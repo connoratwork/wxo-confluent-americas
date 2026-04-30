@@ -481,6 +481,15 @@ You should now see `event_ts` column with type `TIMESTAMP_LTZ(3)`.
 
 **What you'll do:** Configure how Flink handles late-arriving events.
 
+**Why watermarks are important:**
+Watermarks tell Flink when it's safe to process time-based operations (like our 2-hour time window for fraud detection). They handle the reality that events don't always arrive in perfect time order - network delays, system issues, or clock differences can cause events to arrive late. Without watermarks, Flink wouldn't know when to trigger time-based calculations.
+
+**How it works in our fraud detection:**
+- We set a 2-minute watermark tolerance
+- If a transaction arrives within 2 minutes of its event time, it's processed normally
+- Transactions arriving more than 2 minutes late are dropped
+- This ensures our fraud detection runs in near real-time while handling minor delays
+
 Run this query:
 
 ```sql
@@ -492,6 +501,7 @@ MODIFY WATERMARK FOR `event_ts` AS `event_ts` - INTERVAL '2' MINUTE;
 - Defines watermark on `event_ts` column
 - Allows events up to 2 minutes late
 - Events more than 2 minutes late are dropped
+- Enables time-based joins and windows to work correctly
 
 **Verify:**
 ```sql

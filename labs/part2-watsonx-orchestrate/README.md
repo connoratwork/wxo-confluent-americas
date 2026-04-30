@@ -29,9 +29,12 @@ By completing this lab, you will learn how to:
 
 Before starting Part 2, ensure you have completed:
 
-- **[Part 1](../part1-confluent-cep/README.md)** - Confluent fraud detection pipeline
+- **[Part 1](../part1-confluent-cep/lab1-confluent-setup/README.MD)** - Confluent fraud detection pipeline
 - A working fraud detection pipeline with alerts flowing to the Kafka results topic
-- Access to a **watsonx Orchestrate instance**
+- **watsonx Orchestrate instance** - [Reserve via TechZone](../../README.md#reserving-watsonx-orchestrate-on-techzone)
+
+> [!IMPORTANT]
+> If you haven't reserved a watsonx Orchestrate instance yet, follow the [Reserving watsonx Orchestrate on TechZone](../../README.md#reserving-watsonx-orchestrate-on-techzone) instructions in the main README. This typically takes 15-30 minutes to provision.
 
 You should also have the Python consumer application available in [`consumer-app`](../../consumer-app).
 

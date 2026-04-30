@@ -82,19 +82,53 @@ Before starting this bootcamp, ensure you have:
 
 ### Required Accounts
 - **Confluent Cloud account** - [Sign up for free trial](https://www.confluent.io/confluent-cloud/tryfree/)
-- **watsonx Orchestrate instance** - Access to IBM watsonx Orchestrate
+- **watsonx Orchestrate instance** - [Reserve via TechZone](#reserving-watsonx-orchestrate-on-techzone)
 
 ### Technical Requirements
 - **uv package manager** - [Installation instructions](#installing-uv)
-- **Terminal/command line access**
+  - *Modern Python package manager for dependency management*
 - **Git** - For cloning the repository
+  - *To download the bootcamp code and resources*
 - **Code editor** (VS Code, PyCharm, etc.) - Optional but recommended
+  - *For viewing and editing configuration files*
 
 ### Knowledge Prerequisites
 - Basic understanding of SQL (SELECT, JOIN, WHERE clauses)
+  - *Required for writing and understanding Flink SQL queries*
 - Familiarity with JSON data structures
+  - *For working with schemas and message formats*
 - Basic Python knowledge (helpful but not required)
+  - *For understanding the consumer/producer applications*
 - Understanding of REST APIs (helpful for Part 2)
+  - *For integrating with watsonx Orchestrate*
+
+---
+
+## Reserving watsonx Orchestrate on TechZone
+
+To complete Part 2 of this bootcamp, you'll need access to a watsonx Orchestrate instance. Follow these steps to reserve one via IBM TechZone:
+
+1. **Go to TechZone:** Visit [watsonx Orchestrate Essentials](https://techzone.ibm.com/my/reservations/create/6931cf6125f231c47e59cb7f)
+
+2. **Request an environment:**
+   - Click on **"Request an environment"**
+
+3. **Fill in the reservation details:**
+   - **Purpose:** Select **"Education"**
+   - **Purpose description:** Enter `for wxo-confluent bootcamp`
+   - **Preferred region:** Choose your preferred region
+
+4. **Accept terms and submit:**
+   - Check **"I agree to IBM Technology Zone's Terms & Conditions"**
+   - Click **"Submit"**
+
+5. **Wait for provisioning:**
+   - Your reservation will be processed
+   - You'll receive an email with access details once ready
+   - This typically takes 15-30 minutes
+
+> [!NOTE]
+> Make sure to reserve your watsonx Orchestrate instance before starting Part 2 of the bootcamp.
 
 ---
 

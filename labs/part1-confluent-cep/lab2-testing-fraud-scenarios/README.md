@@ -28,33 +28,13 @@ By completing this lab, you will learn how to:
 
 Before starting Lab 2, ensure you have completed:
 
-- **[Lab 1](../lab1-confluent-setup/README.md)** - Confluent Cloud setup with running Flink query
-- **uv package manager** - Install using the instructions below
-- Terminal/command line access
-- A code editor (VS Code, PyCharm, etc.) (Optional)
+- **[Lab 1](../lab1-confluent-setup/README.MD)** - Confluent Cloud setup with running Flink query
+- **Prerequisites from main README** - See [Prerequisites](../../../README.md#prerequisites) section for:
+  - uv package manager installation
+  - Git installation
 
-### Installing uv
-
-**macOS/Linux:**
-
-Use curl to download and execute the installation script:
-```bash
-curl -LsSf https://astral.sh/uv/install.sh | sh
-```
-
-If your system doesn't have curl, use wget:
-```bash
-wget -qO- https://astral.sh/uv/install.sh | sh
-```
-
-**Windows:**
-
-Use PowerShell to download and execute the installation script:
-```powershell
-powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
-```
-
-For more installation options, see the [official uv documentation](https://docs.astral.sh/uv/getting-started/installation/).
+> [!TIP]
+> If you haven't installed uv yet, follow the [Installing uv](../../../README.md#installing-uv) instructions in the main README.
 
 ---
 
@@ -84,33 +64,21 @@ This lab tests the fraud detection pipeline built in Lab 1:
 
 ## Step 1: Environment Setup
 
-### 1.1 Clone Repository
+> [!NOTE]
+> If you've already completed the [Getting Started](../../../README.md#getting-started) section in the main README, you can skip to [Step 1.2](#12-configure-environment-variables).
 
-If you haven't already cloned the repository:
+### 1.1 Clone Repository and Install Dependencies
 
-```bash
-git clone https://github.ibm.com/AmericasTopTeam/wxo-confluent-americas.git
-cd wxo-confluent-americas
-```
+Follow the [Getting Started](../../../README.md#getting-started) instructions in the main README:
 
----
+1. Clone the repository
+2. Install dependencies with `uv sync --locked`
 
-### 1.2 Install Dependencies
-
-Create a virtual environment and install dependencies:
-
-```bash
-uv sync --locked
-```
-
-This will:
-- Create a virtual environment
-- Install all required dependencies from `pyproject.toml`
-- Use the locked versions from `uv.lock` for reproducibility
+This will create a virtual environment and install all required dependencies.
 
 ---
 
-### 1.3 Configure Environment Variables
+### 1.2 Configure Environment Variables
 
 1. Navigate to the `consumer-app` directory:
 ```bash
