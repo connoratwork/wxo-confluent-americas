@@ -294,7 +294,6 @@ Now let's Create a Data Contract
 
 6. Click **"Add Data Contract"**
 
-   ![Add Topic](./images/add_data_contract_5.png)
 
 7. **Subject:** `bank.fraud.transactions-value`
 
@@ -302,7 +301,6 @@ Now let's Create a Data Contract
 
 8. **Schema type:** `JSON`
 
-   ![Select JSON Schema](./images/select_json_schema_8.png)
 
 9. **Schema:** Copy from [`fraud-alert-input.schema.json`](../../../confluent-setup/schemas/fraud-alert-input.schema.json)
 
@@ -336,7 +334,6 @@ Now let's Create a Data Contract
 
 6. Click **"Add Data Contract"**
 
-   ![Add Topic](./images/add_data_contract_5.png)
 
 7. **Subject:** `agent.fraud.response-value`
 
@@ -344,7 +341,6 @@ Now let's Create a Data Contract
 
 8. **Schema type:** `JSON`
 
-   ![Select JSON Schema](./images/select_json_schema_8.png)
 
 9. **Schema:** Copy from [`fraud-alert-agent.schema.json`](../../../confluent-setup/schemas/fraud-alert-agent.schema.json)
 
