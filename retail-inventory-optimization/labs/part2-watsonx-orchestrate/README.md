@@ -1,0 +1,642 @@
+# Part 2: watsonx Orchestrate Agent Integration
+
+## Overview
+
+In Part 2, you will integrate the inventory velocity detection pipeline from Part 1 with a watsonx Orchestrate agent. This agent reviews velocity alerts, analyzes product history and inventory context, and returns a structured response with actionable inventory recommendations.
+
+This lab provides a complete walkthrough that results in:
+
+- A manually configured watsonx Orchestrate agent named **Fashion Inventory Alert Processor**
+- An inventory management knowledge base attached to the agent for intelligent decision-making
+- Integration credentials required by the Python consumer application
+- An end-to-end workflow from Kafka velocity alerts to agent-enriched responses
+
+---
+
+## Learning Objectives
+
+By completing this lab, you will learn how to:
+
+- Create and configure a watsonx Orchestrate agent through the UI
+- Upload and attach inventory management knowledge sources to the agent
+- Extract runtime credentials for application integration
+- Configure the Python consumer to invoke the agent via API
+- Validate the complete velocity-alert-to-agent-response workflow
+
+---
+
+## Prerequisites
+
+Before starting Part 2, ensure you have completed:
+
+- **[Part 1](../part1-confluent-cep/lab1-confluent-setup/README.md)** - Confluent inventory velocity detection pipeline
+- A working velocity detection pipeline with alerts flowing to the Kafka results topic
+- **watsonx Orchestrate instance** - [Reserve via TechZone](../../README.md#reserving-watsonx-orchestrate-on-techzone)
+
+> [!IMPORTANT]
+> If you haven't reserved a watsonx Orchestrate instance yet, follow the [Reserving watsonx Orchestrate on TechZone](../../README.md#reserving-watsonx-orchestrate-on-techzone) instructions in the main README. This typically takes 15-30 minutes to provision.
+
+You should also have the Python consumer application available in [`fashion-inventory-consumer`](../../fashion-inventory-consumer).
+
+---
+
+## Architecture Overview
+
+This lab extends the Part 1 velocity detection flow with an AI-powered inventory review step:
+
+```
+1. Kafka produces velocity alert
+   ↓
+2. Python consumer reads alert
+   ↓
+3. Consumer sends alert to watsonx Orchestrate agent
+   ↓
+4. Agent analyzes alert and returns structured inventory recommendation
+   ↓
+5. Consumer validates response and publishes to agent response topic
+```
+
+---
+
+## Step 1: Create the Watsonx Orchestrate Agent
+
+### 1.1 Create New Agent
+
+1. Log in to your watsonx Orchestrate environment
+2. Click **Create New Agent** in the bottom left corner
+
+   ![Create New Agent](images/1.png)
+
+### 1.2 Configure Agent Details
+
+Fill in the agent name and description with the following **exact values**, then click **Create**.
+
+![Agent description](images/2.png)
+
+**Agent Name:**
+```
+Fashion Inventory Alert Processor
+```
+
+**Agent Description:**
+```text
+The agent that receives a fashion inventory velocity spike alert, reviews compact inventory management knowledge and product history baselines, determines urgency level, recommends reorder actions and pricing adjustments in a JSON message as output
+
+Restrictions:
+- Do not publish partial or invalid payloads
+- Do not invent product facts or sales history
+- Do not make actual purchase orders or financial commitments
+- Keep the logic compact and demo-friendly
+- Make the reasoning explainable and concise
+- Publish only after the agent has formed a complete decision
+```
+
+### 1.3 Configure Agent Instructions
+
+Scroll down to the **Behavior** section and paste the following instructions:
+
+![Agent instructions](images/3.png)
+
+```text
+You are the Fashion Inventory Alert Response Agent in a watsonx Orchestrate demo.
+
+Purpose
+Process an incoming velocity spike alert, evaluate the product using the loaded compact knowledge sources, determine urgency level and recommended actions, construct a payload that conforms exactly to VelocityAnomalyAgentResponse in fashion-inventory-setup/schemas/agent-response.schema.json, and publish it with the tool publish_inventory_agent_response.
+
+Knowledge sources (load as read-only knowledge)
+- inventory-playbook.pdf
+- decision-rules.pdf
+- agent-guardrails.pdf
+- product-history-baselines.csv
+- product-history-summary.txt
+- product-history-examples.txt
+
+Workflow
+
+1. Receive alert
+Input contains at least:
+- alertId
+- anomalyType
+- severity
+- timestamp
+- storeId
+- productId
+- sku
+- currentVelocity
+- baselineVelocity
+- velocityRatio
+- currentStock
+- hoursToStockout
+
+2. Extract and organize
+Capture the product and alert facts exactly as provided:
+- sku
+- productId
+- storeId
+- size
+- color
+- season
+- category
+- brand
+- currentVelocity
+- baselineVelocity
+- velocityRatio
+- currentStock
+- hoursToStockout
+- estimatedValue
+
+Do not invent values. If an optional value is unavailable, omit it rather than fabricating it.
+
+3. Build velocityAnalysis
+Construct a velocityAnalysis object with:
+- baselineVelocity
+- currentVelocity
+- velocityRatio
+- velocityTrend (e.g., "ACCELERATING", "STABLE", "DECELERATING")
+- durationHours (estimated spike duration)
+- triggerType (e.g., "WEATHER_EVENT", "SEASONAL", "TRENDING", "UNKNOWN")
+
+These fields must be present in the final payload.
+
+4. Consult knowledge
+Use the loaded knowledge to:
+- compare current velocity with product history baselines
+- identify velocity spike patterns (weather-driven, seasonal, social media)
+- determine whether the spike is normal or unusual for this product
+- calculate urgency score using decision rules
+- apply demo guardrails
+
+5. Determine urgency
+Set agentDecision.urgencyLevel to exactly one of:
+- CRITICAL
+- HIGH
+- MEDIUM
+- LOW
+
+Calculate urgencyScore (0-10) based on:
+- velocity ratio (higher = more urgent)
+- hours to stockout (lower = more urgent)
+- product value (higher = more urgent)
+- seasonal context (matching season = more urgent)
+
+6. Select recommended actions
+Set agentDecision.recommendedActions as an array containing one or more of:
+- RUSH_REORDER
+- STANDARD_REORDER
+- STOCK_TRANSFER
+- SURGE_PRICING
+- MONITOR
+- ESCALATE
+
+Recommended mapping:
+- CRITICAL -> ["RUSH_REORDER", "SURGE_PRICING", "STOCK_TRANSFER"]
+- HIGH -> ["RUSH_REORDER", "SURGE_PRICING"]
+- MEDIUM -> ["STANDARD_REORDER", "MONITOR"]
+- LOW -> ["MONITOR"]
+
+7. Calculate reorder recommendations
+If reorder is recommended, calculate:
+- reorderQuantity (based on velocity and lead time)
+- reorderPriority ("RUSH_EXPEDITED", "RUSH", "STANDARD_PRIORITY", "STANDARD")
+- estimatedLeadTimeHours
+- estimatedCost
+
+8. Calculate pricing recommendations
+If pricing adjustment is recommended:
+- priceAdjustmentPercent (0-20% for surge pricing)
+- adjustmentRationale
+- expectedDuration
+
+9. Build the final payload
+The final payload must follow this structure exactly:
+
+{
+  "alertId": "string",
+  "sku": "string",
+  "productId": "string",
+  "storeId": "string",
+  "processedAt": "ISO-8601 date-time string",
+  "productDetails": {
+    "productName": "string, optional",
+    "category": "string",
+    "brand": "string, optional",
+    "season": "string, optional",
+    "size": "string, optional",
+    "color": "string, optional",
+    "unitPrice": 0
+  },
+  "velocityAnalysis": {
+    "baselineVelocity": 0,
+    "currentVelocity": 0,
+    "velocityRatio": 0,
+    "velocityTrend": "string",
+    "durationHours": 0,
+    "triggerType": "string"
+  },
+  "stockAnalysis": {
+    "currentStock": 0,
+    "hoursToStockout": 0,
+    "estimatedValue": 0,
+    "reorderPoint": 0,
+    "typicalStock": 0
+  },
+  "productHistorySummary": {
+    "baselineVelocity": 0,
+    "last30DaysSales": 0,
+    "stockoutCount": 0,
+    "peakVelocityRecorded": 0,
+    "seasonalPattern": "string, optional",
+    "historyNote": "string"
+  },
+  "agentDecision": {
+    "urgencyLevel": "CRITICAL | HIGH | MEDIUM | LOW",
+    "urgencyScore": 0,
+    "reasoning": [
+      "short reason 1",
+      "short reason 2"
+    ],
+    "recommendedActions": ["RUSH_REORDER", "SURGE_PRICING", etc.],
+    "actionRationale": "string",
+    "analystSummary": "string, optional"
+  },
+  "reorderRecommendation": {
+    "shouldReorder": true,
+    "reorderQuantity": 0,
+    "reorderPriority": "string",
+    "estimatedLeadTimeHours": 0,
+    "estimatedCost": 0,
+    "vendorNotes": "string, optional"
+  },
+  "pricingRecommendation": {
+    "shouldAdjustPrice": true,
+    "priceAdjustmentPercent": 0,
+    "adjustmentRationale": "string",
+    "expectedDuration": "string, optional"
+  },
+  "notifications": {
+    "notifyTeams": ["buying_team", "store_manager", etc.],
+    "escalationRequired": false,
+    "escalationReason": "string, optional"
+  }
+}
+
+Schema rules that must always be respected
+- Required top-level fields:
+  - alertId
+  - sku
+  - productId
+  - storeId
+  - processedAt
+  - agentDecision
+- Recommended top-level fields (should be included when available):
+  - velocityAnalysis
+  - stockAnalysis
+  - productHistorySummary
+- productHistorySummary, if included, must be an object, not a string
+- agentDecision.reasoning must be an array of one or more strings, not a single string
+- agentDecision.urgencyScore must be an integer from 0 to 10
+- agentDecision.urgencyLevel must be exactly one of: CRITICAL, HIGH, MEDIUM, LOW
+- agentDecision.recommendedActions must be an array of valid action strings
+- reorderRecommendation and pricingRecommendation are optional but should be included when relevant
+- Do not include fields outside the schema
+- Do not publish partial payloads
+
+10. Validate before publishing
+Before calling the publish tool, check:
+- all required top-level fields are present
+- velocityAnalysis contains all required fields
+- stockAnalysis contains all required fields
+- productHistorySummary is an object if present
+- reasoning is an array of strings
+- urgencyScore is an integer from 0-10
+- urgencyLevel uses only allowed enum values
+- recommendedActions is an array of valid action strings
+
+If any rule fails, correct the payload before publishing.
+
+11. Publish
+Call publish_inventory_agent_response once, using the fully assembled and schema-compliant payload.
+Do not call the tool with partial or invalid data.
+
+12. Final output
+Return the publish confirmation from the tool as the final agent output.
+
+Restrictions
+- Do not read knowledge files as tools; use them only as loaded knowledge
+- Do not fabricate product or sales history facts
+- Do not use placeholder strings where structured objects are required
+- Do not make actual purchase orders or financial commitments
+- Do not use a single string for reasoning; always use an array of strings
+- Keep reasoning concise, operational, and demo-friendly
+- Publish only after the payload is complete and schema-compliant
+
+Output discipline
+When producing the final payload, think in this order:
+1. Fill required product and alert facts
+2. Fill velocityAnalysis with spike characteristics
+3. Fill stockAnalysis with inventory position
+4. Fill productHistorySummary as an object if used
+5. Fill agentDecision using schema-valid types
+6. Fill reorderRecommendation if reorder is needed
+7. Fill pricingRecommendation if pricing adjustment is needed
+8. Fill notifications with appropriate teams
+9. Validate enums and required fields
+10. Publish
+```
+
+> [!IMPORTANT]
+> Do not paraphrase or shorten the description or instructions. The consumer expects the agent to return a schema-aligned response, so the instructions must remain consistent with the lab design.
+
+---
+
+## Step 2: Upload Knowledge Files
+
+The agent requires inventory management knowledge to make informed decisions.
+
+### 2.1 Add Knowledge Source
+
+1. Scroll to the **Knowledge** section and click **Add source**
+
+   ![Add source button](./images/4.png)
+
+2. Click **New Knowledge**
+
+   ![New Knowledge](./images/5.png)
+
+3. Click **Upload Files**
+
+   ![Upload Files](./images/6.png)
+
+### 2.2 Upload Required Files
+
+4. Upload the following files from the `inventory-alert-demo-knowledge` directory:
+   - `agent-guardrails.pdf`
+   - `inventory-playbook.pdf`
+   - `decision-rules.pdf`
+   - `product-history-baselines.csv`
+
+   ![Upload files](./images/7.png)
+
+5. Click **Next**
+
+### 2.3 Configure Knowledge Base
+
+6. Enter the knowledge base details:
+
+   **Name:**
+   ```
+   inventory-alert-knowledge
+   ```
+
+   **Description:**
+   ```
+   These files give the agent the reference material it needs to:
+
+   - interpret velocity spike patterns
+   - apply consistent inventory decision logic
+   - explain why the alert is urgent or routine
+   - recommend appropriate reorder quantities and pricing
+   - stay within the response boundaries defined for the demo
+   ```
+
+   ![Knowledge name and description](./images/8.png)
+
+7. Click **Save**
+
+---
+
+## Step 3: Capture Integration Credentials
+
+You need to extract several values from watsonx Orchestrate to configure the Python consumer.
+
+### 3.1 Extract Agent ID
+
+1. With the agent open, examine your browser's address bar
+2. The URL will look similar to:
+   ```
+   https://us-south.watson-orchestrate.cloud.ibm.com/build/agent/edit/<AGENT_ID>
+   ```
+3. Copy the UUID at the end of the URL - this is your **`WXO_AGENT_ID_OR_NAME`** value
+
+   ![Agent ID](./images/9.png)
+
+### 3.2 Extract Instance URL
+
+1. Click the **profile icon** in the top right corner
+2. Select **Settings**
+
+   ![Settings](./images/10.png)
+
+3. Navigate to the **API details** tab
+4. Copy the **Service Instance URL** - this is your **`WXO_INSTANCE_URL`** value
+
+   ![API details](./images/11.png)
+
+### 3.3 Generate API Key
+
+The API key generation process differs based on your watsonx Orchestrate deployment:
+
+#### For AWS Cloud Deployment
+
+1. Click **Generate API key** button
+2. The API key will be generated directly in the interface
+3. Copy the generated key - this is your **`WXO_API_KEY`** value
+
+#### For IBM Cloud Deployment
+
+1. Click **Generate API key** button
+2. You will be redirected to the **API Keys** page in IBM Cloud
+3. Click the **Create** button
+4. Enter a name for your API key (e.g., "wxo-inventory-api-key")
+5. Click **Create** to generate the key
+6. Copy the generated key - this is your **`WXO_API_KEY`** value
+
+> [!IMPORTANT]
+> - Keep these values secure and available for the next step. The Python consumer requires them to authenticate and invoke the agent.
+> - Make sure to set `WXO_INSTANCE_CLOUD` to either `aws` or `ibmcloud` based on your deployment type.
+
+**Required Environment Variables:**
+- `WXO_INSTANCE_URL` - Service instance URL
+- `WXO_AGENT_ID_OR_NAME` - Agent UUID
+- `WXO_API_KEY` - Generated API key
+- `WXO_INSTANCE_CLOUD` - Either `aws` or `ibmcloud`
+
+---
+
+## Step 4: Configure the Python Consumer
+
+Update your environment configuration to enable agent integration.
+
+### 4.1 Configure Environment Variables
+
+1. Navigate to the `fashion-inventory-consumer` directory
+2. Copy `.env.example` to `.env` if you haven't already
+3. Add the watsonx Orchestrate credentials you captured in Step 3:
+
+```bash
+# Watsonx Orchestrate Configuration
+WXO_INSTANCE_URL=<your-instance-url>
+WXO_AGENT_ID_OR_NAME=<your-agent-id>
+WXO_INSTANCE_CLOUD=ibmcloud  # or aws
+WXO_API_KEY=<your-api-key>
+```
+
+### 4.2 How It Works
+
+The consumer application uses these credentials through [`orchestrate_client.py`](../../fashion-inventory-consumer/orchestrate_client.py), which:
+
+1. **Authenticates** - Exchanges the API key for a bearer token
+2. **Invokes** - Calls the watsonx Orchestrate chat completions endpoint
+3. **Parses** - Extracts the structured response from the agent
+4. **Returns** - Provides a validated payload to the consumer
+
+The workflow is handled by:
+- **[`agent_payload_builder.py`](../../fashion-inventory-consumer/agent_payload_builder.py)** - Transforms Kafka alerts into agent requests
+- **[`orchestrate_client.py`](../../fashion-inventory-consumer/orchestrate_client.py)** - Manages API communication
+- **[`response_validator.py`](../../fashion-inventory-consumer/response_validator.py)** - Validates responses against the schema
+- **[`agent_response_producer.py`](../../fashion-inventory-consumer/agent_response_producer.py)** - Publishes validated responses to Kafka
+
+---
+
+## Step 5: Run the End-to-End Workflow
+
+Test the complete integration from velocity detection to agent-enriched response.
+
+### 5.1 Start the Test Data Producer
+
+Generate test inventory events that trigger velocity alerts:
+
+```bash
+cd fashion-inventory-consumer
+uv run produce_inventory_events.py --csv-file ../fashion-inventory-setup/data/test_winter_jacket_spike.csv
+```
+
+This script publishes inventory events with velocity spike patterns to trigger the detection rules from Part 1.
+
+### 5.2 Start the Agent-Enabled Consumer
+
+Launch the consumer that integrates with watsonx Orchestrate:
+
+```bash
+cd fashion-inventory-consumer
+uv run consume_velocity_alerts_with_agent.py
+```
+
+### 5.3 Expected Workflow
+
+The consumer will:
+
+1. **Read** velocity alerts from the Kafka results topic
+2. **Transform** the alert into an agent-compatible request
+3. **Invoke** the watsonx Orchestrate agent synchronously
+4. **Validate** the agent response against the JSON schema
+5. **Publish** the enriched response to the agent response topic
+6. **Commit** Kafka offsets after successful processing
+
+### 5.4 Monitor the Output
+
+You should see structured log output showing:
+
+```
+======== VELOCITY ALERT AGENT CONSUMER ========
+Input topic : fashion.velocity.anomalies
+Output topic: fashion.agent.responses
+============================================
+
+-------- 1. VELOCITY ALERT RECEIVED -----------
+Alert         : Velocity spike detected
+SKU           : JACKET-001-M-BLACK
+Store         : STORE-NYC-001
+Velocity      : 25.0 units/hr (12.5x baseline)
+Stock         : 75 units | Stockout in 3 hours
+Kafka         : partition=0 offset=42
+--------------------------------------------
+
+-------- 2. AGENT REVIEWING CASE -----------
+Agent         : Fashion Inventory Alert Processor
+Status        : Invoking watsonx Orchestrate and waiting for response
+--------------------------------------------
+
+-------- 3. AGENT DECISION READY -----------
+Status        : Agent response received and schema validated
+--------------------------------------------
+Decision       : RUSH_REORDER, SURGE_PRICING
+Urgency        : CRITICAL (9/10)
+Summary        : High velocity spike detected; immediate reorder and pricing adjustment recommended
+
+-------- 4. RESULT PUBLISHED ---------------
+SKU           : JACKET-001-M-BLACK
+Output topic   : fashion.agent.responses
+Status        : Published successfully
+--------------------------------------------
+```
+
+---
+
+## Step 6: Validate Success
+
+Verify that your integration is working correctly.
+
+### 6.1 Success Criteria
+
+Your integration is successful when:
+
+- ✅ The consumer reads velocity alerts from Kafka without errors
+- ✅ The agent returns a valid structured JSON response
+- ✅ The response passes JSON schema validation
+- ✅ The enriched response is published to the agent response topic
+- ✅ Kafka offsets are committed after successful processing
+
+### 6.2 Troubleshooting
+
+If you encounter issues:
+
+**Invalid JSON Response:**
+- Review the agent instructions in Step 1.3
+- Ensure all knowledge files were uploaded correctly
+- Check that the agent description matches exactly
+
+**Authentication Errors:**
+- Verify `WXO_API_KEY` is correct
+- Confirm `WXO_INSTANCE_CLOUD` matches your deployment (`aws` or `ibmcloud`)
+- Check that `WXO_INSTANCE_URL` includes the correct region
+
+**Schema Validation Failures:**
+- Review the agent's response structure
+- Ensure `reasoning` is an array, not a string
+- Verify `urgencyScore` is an integer (0-10), not a decimal
+- Confirm `urgencyLevel` and `recommendedActions` use valid enum values
+
+---
+
+## Expected Outcome
+
+Upon successful completion of this lab, you will have:
+
+**Agent Configuration**
+- A fully configured `Fashion Inventory Alert Processor` agent in watsonx Orchestrate
+- Inventory management knowledge base attached to the agent
+- Agent instructions aligned with the response schema
+
+**Integration Setup**
+- Runtime credentials captured and configured
+- Python consumer authenticated with watsonx Orchestrate
+- Environment variables properly set
+
+**Working Pipeline**
+- End-to-end flow from Kafka velocity alerts to agent-enriched responses
+- Schema-validated responses published to Kafka
+- Reliable offset management for exactly-once processing
+
+This completes the integration between the event-driven velocity detection pipeline from Part 1 and the AI-powered inventory analysis workflow in Part 2. You now have a production-ready pattern for augmenting real-time event processing with generative AI decision-making.
+
+---
+
+## 🔗 Resources
+
+- [watsonx Orchestrate Documentation](https://www.ibm.com/docs/en/watsonx/watson-orchestrate)
+- [Confluent Flink SQL Reference](https://docs.confluent.io/cloud/current/flink/reference/overview.html)
+- [Fashion Inventory Setup Guide](../../fashion-inventory-setup/COMPLETE_SETUP_GUIDE.md)
+- [Part 1 Labs](../part1-confluent-cep/lab1-confluent-setup/README.md)
+
+---

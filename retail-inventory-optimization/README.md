@@ -189,7 +189,7 @@ This bootcamp is divided into two main parts, each containing hands-on labs:
 
 Build a real-time retail inventory detection pipeline using Confluent Cloud and Flink SQL.
 
-#### [Lab 1.1: Confluent Cloud Setup](part1-confluent-cep/lab1.1-kafka-basics/README.md)
+#### [Lab 1: Confluent Cloud Setup](labs/part1-confluent-cep/lab1-confluent-setup/README.md)
 
 Set up your Confluent Cloud environment and deploy a Flink SQL inventory velocity detection query.
 
@@ -207,7 +207,7 @@ Set up your Confluent Cloud environment and deploy a Flink SQL inventory velocit
 - Flink SQL query detecting velocity spike patterns
 - Schema Registry with validated data contracts
 
-#### [Lab 1.2: Testing Inventory Velocity Scenarios](part1-confluent-cep/lab1.2-schema-registry/README.md)
+#### [Lab 2: Testing Inventory Velocity Scenarios](labs/part1-confluent-cep/lab2-testing-inventory-scenarios/README.md)
 
 Test your inventory velocity detection pipeline with realistic inventory event data.
 
@@ -229,7 +229,7 @@ Test your inventory velocity detection pipeline with realistic inventory event d
 
 Enhance inventory alerts with AI-powered recommendations using watsonx Orchestrate.
 
-#### [Lab: watsonx Orchestrate Agent Integration](part2-watsonx-orchestrate/README.md)
+#### [Lab: watsonx Orchestrate Agent Integration](labs/part2-watsonx-orchestrate/README.md)
 
 Integrate an AI agent that analyzes inventory alerts and provides intelligent recommendations.
 
@@ -343,6 +343,6 @@ The watsonx Orchestrate agent enhances inventory alerts with:
 - Ensure all prerequisites are met
 
 ---
-**Ready to get started?** → [Start with Lab 1.1: Confluent Cloud Setup](labs/fashion-labs/part1-confluent-cep/lab1.1-kafka-basics/README.md)
+**Ready to get started?** → [Start with Lab 1: Confluent Cloud Setup](labs/part1-confluent-cep/lab1-confluent-setup/README.md)
 
 ---

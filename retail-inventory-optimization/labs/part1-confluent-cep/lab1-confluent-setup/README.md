@@ -1,8 +1,8 @@
-# Lab 1.1: Confluent Cloud Setup
+# Lab 1: Confluent Cloud Setup
 
 ## Overview
 
-In Lab 1.1, you will set up a real-time retail inventory velocity detection pipeline using Confluent Cloud. This lab walks you through creating a Kafka cluster, configuring topics with schemas, and deploying a Flink SQL query that detects inventory velocity spikes for fashion products.
+In Lab 1, you will set up a real-time retail inventory velocity detection pipeline using Confluent Cloud. This lab walks you through creating a Kafka cluster, configuring topics with schemas, and deploying a Flink SQL query that detects inventory velocity spikes for fashion products.
 
 This lab provides a complete walkthrough that results in:
 
@@ -27,10 +27,10 @@ By completing this lab, you will learn how to:
 
 ## Prerequisites
 
-Before starting Lab 1.1, ensure you have:
+Before starting Lab 1, ensure you have:
 
 - A **Confluent Cloud account** - [Sign up for free trial](https://www.confluent.io/confluent-cloud/tryfree/)
-- **VS Code** or another code editor installed
+- **VS Code** code editor installed
 - Basic understanding of SQL (SELECT, WHERE, CASE clauses)
 - Familiarity with JSON data structures
 
@@ -38,31 +38,37 @@ Before starting Lab 1.1, ensure you have:
 
 ## Architecture Overview
 
+This lab extends the Part 1 inventory velocity detection flow with an AI-powered inventory review step:
+
 ```
 ┌─────────────────────────────────────────────────────────────────┐
-│                      Confluent Cloud                            │
+│                      Confluent Cloud Platform                   │
 │                                                                 │
-│  ┌──────────────────────────────────────────────────────────┐  │
-│  │  Topic: fashion.inventory.events                         │  │
-│  │  Schema: fashion-inventory-event                         │  │
-│  │  Purpose: Ingest inventory changes                       │  │
-│  └────────────────────┬─────────────────────────────────────┘  │
-│                       │                                         │
-│                       ▼                                         │
-│  ┌──────────────────────────────────────────────────────────┐  │
-│  │  Flink SQL: Velocity Detection Query                    │  │
-│  │  • Calculate 7-day baseline velocity                    │  │
-│  │  • Compare current vs baseline                          │  │
-│  │  • Detect 3x threshold breach                           │  │
-│  │  • Calculate hours to stockout                          │  │
-│  └────────────────────┬─────────────────────────────────────┘  │
-│                       │                                         │
-│                       ▼                                         │
-│  ┌──────────────────────────────────────────────────────────┐  │
-│  │  Topic: fashion.velocity.anomalies                      │  │
-│  │  Schema: velocity-anomaly-alert                         │  │
-│  │  Purpose: Store velocity alerts                         │  │
-│  └──────────────────────────────────────────────────────────┘  │
+│  ┌────────────────────────────────────────────────────────────┐ │
+│  │  INPUT: Fashion Inventory Event Stream                     │ │
+│  │  Topic: fashion.inventory.events                           │ │
+│  │  • Real-time sales from POS terminals                      │ │
+│  │  • Warehouse inventory updates                             │ │
+│  │  • E-commerce transactions                                 │ │
+│  └──────────────────────┬─────────────────────────────────────┘ │
+│                         │                                       │
+│                         ▼                                       │
+│  ┌────────────────────────────────────────────────────────────┐ │
+│  │  PROCESSING: Flink SQL Velocity Detection Engine           │ │
+│  │  • Analyzes inventory patterns in real-time                │ │
+│  │  • Detects velocity spikes (sales acceleration)            │ │
+│  │  • Calculates hours to stockout                            │ │
+│  │  • Applies business rules (velocity ratio thresholds)      │ │
+│  └──────────────────────┬─────────────────────────────────────┘ │
+│                         │                                       │
+│                         ▼                                       │
+│  ┌────────────────────────────────────────────────────────────┐ │
+│  │  OUTPUT: Velocity Anomaly Alert Stream                     │ │
+│  │  Topic: fashion.velocity.anomalies                         │ │
+│  │  • High-urgency inventory alerts                           │ │
+│  │  • Detailed context for action                             │ │
+│  │  • Ready for downstream automation systems                 │ │
+│  └────────────────────────────────────────────────────────────┘ │
 └─────────────────────────────────────────────────────────────────┘
 ```
 
@@ -91,10 +97,12 @@ Before starting Lab 1.1, ensure you have:
 **What you'll do:** Provision a Kafka cluster to host your streaming inventory data.
 
 1. Inside the `fashion-inventory-prod` environment, click **"Create cluster"**
-2. Select **"Basic"** cluster type
+2. Select **"Basic"** cluster type (sufficient for learning)
 3. Choose your preferred cloud provider and region
 4. Name: `fashion-inventory-cluster`
 5. Click **"Launch cluster"**
+
+⏱️ **Wait Time:** Cluster creation takes 5-10 minutes.
 
 ✅ **Checkpoint:** Cluster status shows **"Running"** with a green indicator.
 
@@ -104,51 +112,57 @@ Before starting Lab 1.1, ensure you have:
 
 **What you'll do:** Generate authentication credentials for your applications.
 
-#### Kafka API Key
+##### Kafka API Key
 
-1. Open the top-right menu and click **"API keys"**
+1. Go to your **"Hamburger"** menu on top right corner  → click on **"API keys"**
 
-    ![API keys](./images/api_key.png)
+   ![API keys](./images/api_key.png)
 
 2. Click **"Create key"**
 
-   ![Select Resource Kafka Group for API Key](./images/add_retail_apikey.png)
+   ![Add API Key](./images/add_apikey.png)
 
-3. Select **"My Account"** and click **"Next"**
+3. Select **"My Account"** for api key and click **"Next"**
 
-   ![Select Resource Kafka Group for API Key](./images/select_retail_account_for_apikey.png)
+   ![Select Account for API Key](./images/select_account_for_apikey.png)
 
 4. Select resource scope for API key → **"Kafka Cluster"**
-5. Specify the Kafka **Cluster** and **Environment**, then click **"Next"**
 
-   ![Select Resource Kafka Group for API Key](./images/select_retail_resource_kafka_group_for_apikey.png)
+5. Specify Kafka **"Cluster"** and **"Environment"** click **"Next**"
 
-6. Add a name and description:
-   - Name & Description: `fashion-inventory-app`
+   ![Select Resource Kafka Group for API Key](./images/select_resource_kafka_group_for_apikey.png)
 
-7. Click **"Create API Key"**
+6. Add a name and description to help identify this API key in the future.
+   Name & Description: `fashion-inventory-app`
 
-   ![Add Name and Description for Kafka Key](./images/add_retail_name_discription_for_kafka_key.png)
+7. Click **"Create Api Key"**
 
-8. **⚠️ IMPORTANT:** Download and save the key and secret
+   ![Add Name and Description for Kafka Key](./images/add_name_discription_for_kafka_key.png)
 
-#### Schema Registry API Key
+8. **⚠️ IMPORTANT:** Download and save the key and secret (you can't retrieve them later)
 
-1. Open the top-right menu and click **"API keys"**
+##### Schema Registry API Key
+
+1. Go to your **"Hamburger"** menu on top right corner → click on **"API keys"**
+
 2. Click **"Create key"**
-3. Select **"My Account"** and click **"Next"**
+
+3. Select **"My Account"** for api key and click **"Next"**
+
 4. Select resource scope for API key → **"Schema Registry"**
-5. Specify **Environment**, then click **"Next"**
 
-   ![Select Resource Kafka Group for API Key](./images/select_retail_resource_sr_group_for_apikey.png)
+5. Specify **"Environment"** click **"Next"**
 
-6. Add a name and description:
-   - Name & Description: `fashion-inventory-schema`
-7. Click **"Create API Key"**
+   ![Select Resource SR Group for API Key](./images/select_resource_sr_group_for_apikey.png)
 
-   ![Add Name and Description for Kafka Key](./images/add_retail_name_and_discription_for_sr_key.png)
+6. Add a name and description to help identify this API key in the future.
+   Name & Description: `fashion-inventory-schema`
 
-8. **⚠️ IMPORTANT:** Download and save the key and secret
+7. Click **"Create Api Key"**
+
+   ![Add Name and Description for SR Key](./images/add_name_and_discription_for_sr_key.png)
+
+8. **⚠️ IMPORTANT:** Download and save the key and secret (you can't retrieve them later)
 
 ---
 
@@ -156,7 +170,7 @@ Before starting Lab 1.1, ensure you have:
 
 **What you'll do:** Retrieve the connection URLs needed for your applications.
 
-#### Get Kafka Bootstrap Server
+##### Get Kafka Bootstrap Server
 
 1. Navigate to your **Environment**
 
@@ -166,11 +180,10 @@ Before starting Lab 1.1, ensure you have:
 
    Example: `pkc-xxxxx.us-east-1.aws.confluent.cloud:9092`
 
-   ![get_kafka_bootstrap](./images/get_kafka_bootstrap.png)
+   ![Get Kafka Bootstrap](./images/get_kafka_bootstrap.png)
 
 
-
-#### Get Schema Registry URL
+##### Get Schema Registry URL
 
 1. Navigate to your **Environment**
 
@@ -180,10 +193,9 @@ Before starting Lab 1.1, ensure you have:
 
    Example: `https://psrc-xxxxx.us-east-1.aws.confluent.cloud`
 
-   ![get_sr_url](./images/get_sr_url.png)
+   ![Get SR URL](./images/get_sr_url.png)
 
 ✅ **Checkpoint:** You have saved 6 values:
-
 - Kafka API Key
 - Kafka API Secret
 - Schema Registry API Key
@@ -191,7 +203,7 @@ Before starting Lab 1.1, ensure you have:
 - Kafka Bootstrap Server URL
 - Schema Registry URL
 
-> 💾 **Best Practice:** Store these credentials securely. Never commit them to version control.
+> 💾 **Best Practice:** Store these credentials in a password manager or secure vault. Never commit them to version control.
 
 ---
 
@@ -201,61 +213,64 @@ Before starting Lab 1.1, ensure you have:
 
 **What you'll do:** Create a topic to receive inventory events.
 
-1. Go inside your **Environment**
+1. Go inside **Environment**
 
    ![Environment](./images/environment.png)
 
-
-2. Select your **Cluster**
-
+2. Select  **Cluster**
+   
    ![Select Cluster](./images/select_cluster.png)
 
-3. Click **"Topics"**
-
+3. Click on **Topics**
+   
    ![Click on Topics](./images/click_on_topics.png)
 
-4. Click **"Add Topic"**
-
+4. Click on  **"Add Topic"**
+   
    ![Add Topic](./images/add_input_topic_4.png)
 
 5. **Topic name:** `fashion.inventory.events`
 
-6. **Partitions:** `1`
+6. **Partitions:** `1` (sufficient for learning)
 
 7. Click **"Create with defaults"**
 
-   ![Name Topic](./images/name_input_topic.png)
+   ![Name Input Topic](./images/name_input_topic.png)
 
 **Topic Configuration:**
 - Retention: 7 days (default)
 - Cleanup policy: delete (default)
 
-Now create a data contract:
 
-8. Select **"Add for topic message values"**
+Now let's Create a Data Contract
+
+
+8. Select **"Add for topic message values"** 
 
 9. Click **"Add Data Contract"**
 
-   ![Add Topic](./images/add_data_contract.png)
+   ![Add Data Contract](./images/add_data_contract.png)
 
 10. **Subject:** `fashion.inventory.events-value`
 
-   ![Name Data Contract](./images/name_retail_input_data_contract.png)
+   ![Name Data Contract](./images/name_data_contract_inventory.png)
 
 11. **Schema type:** `JSON`
 
    ![Select JSON Schema](./images/select_json_schema_11.png)
 
-12. **Schema:** Copy from [`fashion-inventory-event.schema.json`](../../../../fashion-inventory-setup/schemas/fashion-inventory-event.schema.json)
+12. **Schema:** Copy from [`fashion-inventory-event.schema.json`](../../../fashion-inventory-setup/schemas/fashion-inventory-event.schema.json)
 
-> ⚠️ **Critical:** `eventTime` must be `"type": "integer"` for Flink compatibility.
+> ⚠️ **Critical:** `eventTime` must be `"type": "integer"` (not string) for Flink compatibility.
 
 13. Click **"Create"**
 
-✅ **Checkpoint:**
-- Topic `fashion.inventory.events` appears in your topics list
+✅ **Checkpoint:** 
 
-- Schema `fashion.inventory.events-value` shows version 1
+Topic `fashion.inventory.events` appears in your topics list.
+
+Schema `fashion.inventory.events-value` shows version 1.
+
 
 ---
 
@@ -273,50 +288,71 @@ Now create a data contract:
 
    ![Add Output Topic](./images/name_output_topic.png)
 
-
 Now let's Create a Data Contract
 
-5. Select **"Add for topic message values"**
+5. Select **"Add for topic message values"** 
 
 6. Click **"Add Data Contract"**
+
 
 7. **Subject:** `fashion.velocity.anomalies-value`
 
-   ![Name Data Contract](./images/name_retail_output_data_contract.png)
+   ![Name Data Contract](./images/name_data_contract_for_velocity_alert_schema.png)
 
 8. **Schema type:** `JSON`
 
 
-9. **Schema:** Copy from [`velocity-anomaly-alert.schema.json`](../../../../fashion-inventory-setup/schemas/velocity-anomaly-alert.schema.json)
+9. **Schema:** Copy from [`velocity-anomaly-alert.schema.json`](../../../fashion-inventory-setup/schemas/velocity-anomaly-alert.schema.json)
+
 10. Click **"Create"**
 
-✅ **Checkpoint:**
-- Topic `fashion.velocity.anomalies` appears in your topics list
-- Schema `fashion.velocity.anomalies-value` shows version 1
+✅ **Checkpoint:** 
+
+Topic `fashion.velocity.anomalies` appears in your topics list.
+
+Schema `fashion.velocity.anomalies-value` shows version 1.
 
 ---
 
-### 2.3 Create Agent Response Topic and Register Agent Response Schema
+### 2.3 Create Agent Response Topic
 
-**What you'll do:** Create a topic to store watsonx Orchestrate agent responses for downstream review and automation.
+**What you'll do:** Create a topic to store agent responses.
 
 1. Click **"Create topic"**
+
 2. **Topic name:** `fashion.agent.responses`
+
 3. **Partitions:** `1`
+
 4. Click **"Create with defaults"**
 
-Now create a data contract:
+   ![Add Agent Topic](./images/name_agent_topic.png)
 
-5. Select **"Add for topic message values"**
+Now let's Create a Data Contract
+
+5. Select **"Add for topic message values"** 
+
 6. Click **"Add Data Contract"**
+
+
 7. **Subject:** `fashion.agent.responses-value`
+
+   ![Name Data Contract](./images/name_data_contract_for_agent_response.png)
+
 8. **Schema type:** `JSON`
-9. **Schema:** Copy from [`agent-response.schema.json`](../../../../fashion-inventory-setup/schemas/agent-response.schema.json)
+
+
+9. **Schema:** Copy from [`agent-response.schema.json`](../../../fashion-inventory-setup/schemas/agent-response.schema.json)
+
 10. Click **"Create"**
 
-✅ **Checkpoint:**
-- Topic `fashion.agent.responses` appears in your topics list
-- Schema `fashion.agent.responses-value` shows version 1
+
+✅ **Checkpoint:** 
+
+Topic `fashion.agent.responses` appears in your topics list.
+
+Schema `fashion.agent.responses-value` shows version 1.
+
 
 ---
 
@@ -326,13 +362,27 @@ Now create a data contract:
 
 **What you'll do:** Provision computing resources for stream processing.
 
-1. In your environment, click **"Flink"**
-2. Go to **"Compute pools"**
-3. Click **"Create compute pool"**
-4. **Name:** `fashion-velocity-pool`
-5. **Region:** Same as your Kafka cluster
-6. **Max CFUs:** `10`
-7. Click **"Create"**
+1. In your environment, 
+
+2. Click **"Flink"** 
+
+![Click Flink](./images/click_flink.png)
+
+3. Go to **"Compute pools"** tab
+
+![Click Compute Pool](./images/click_compute_pool.png)
+
+4. Click **"Create compute pool"**
+
+5. **Name:** `fashion-velocity-pool`
+
+6. **Region:** Same as your Kafka cluster
+
+7. **Max CFUs:** `5` (sufficient for learning)
+
+8. Click **"Create"**
+
+⏱️ **Wait Time:** Pool creation takes 3-5 minutes.
 
 ✅ **Checkpoint:** Compute pool status shows **"Running"**.
 
@@ -342,10 +392,15 @@ Now create a data contract:
 
 **What you'll do:** Access the SQL editor for writing queries.
 
-1. In your environment, click **"Flink"**
-2. Go to **"Compute pools"**
-3. Select your compute pool: `fashion-velocity-pool`
-4. Click **"Open SQL workspace"**
+1. In your environment, 
+
+2. Click **"Flink"** 
+
+3. Go to **"Compute pools"** tab
+
+4. Select your compute pool: `fashion-velocity-pool`
+
+5. Click **"Open SQL workspace"**
 
 You should see:
 - SQL editor in the center
@@ -365,14 +420,13 @@ DESCRIBE `fashion.inventory.events`;
 ```
 
 **Expected Output:**
-
-```text
+```
 Column Name       Data Type
 ---------------------------------
 key               VARBINARY
 eventId           VARCHAR
 eventType         VARCHAR
-eventTime         BIGINT
+eventTime         BIGINT          ← INTEGER from schema
 storeId           VARCHAR
 productId         VARCHAR
 sku               VARCHAR
@@ -388,7 +442,7 @@ quantityChange    INT
 unitPrice         DOUBLE
 ```
 
-> 💡 **Note:** `eventTime` appears as `BIGINT`, which is correct for the registered integer schema.
+> 💡 **Note:** `eventTime` appears as `BIGINT` (Flink's integer type). This is correct!
 
 ✅ **Checkpoint:** Table structure matches expected output.
 
@@ -396,7 +450,7 @@ unitPrice         DOUBLE
 
 ### 3.4 Add Event Time Column
 
-**What you'll do:** Convert the event timestamp to a format Flink can use for time operations.
+**What you'll do:** Convert the timestamp to a format Flink can use for time-based operations.
 
 Run this query:
 
@@ -411,12 +465,11 @@ ADD `event_ts` AS TO_TIMESTAMP_LTZ(`eventTime`, 3);
 - `3` means milliseconds precision
 
 **Verify:**
-
 ```sql
 DESCRIBE `fashion.inventory.events`;
 ```
 
-You should now see `event_ts` with type `TIMESTAMP_LTZ(3)`.
+You should now see `event_ts` column with type `TIMESTAMP_LTZ(3)`.
 
 ✅ **Checkpoint:** `event_ts` column exists in table description.
 
@@ -427,16 +480,13 @@ You should now see `event_ts` with type `TIMESTAMP_LTZ(3)`.
 **What you'll do:** Configure how Flink handles late-arriving events.
 
 **Why watermarks are important:**
-Watermarks tell Flink when it's safe to process time-based operations. They handle the reality that events may not arrive in perfect time order because of network delays, producer timing differences, or processing lag. Without watermarks, Flink would not know when to advance event-time processing reliably.
+Watermarks tell Flink when it's safe to process time-based operations (like our velocity detection windows). They handle the reality that events don't always arrive in perfect time order - network delays, system issues, or clock differences can cause events to arrive late. Without watermarks, Flink wouldn't know when to trigger time-based calculations.
 
-**How it works in this inventory lab:**
-- We define the watermark on `event_ts`
-- `event_ts` is derived from `eventTime`
-- We allow events to arrive up to 2 minutes late
-- Events arriving within that tolerance are still processed normally
-- Events arriving more than 2 minutes behind the current watermark may be treated as late by Flink
-
-This explanation follows the same style used in the root Part 1 Lab 1 setup lab.
+**How it works in our inventory detection:**
+- We set a 2-minute watermark tolerance
+- If an inventory event arrives within 2 minutes of its event time, it's processed normally
+- Events arriving more than 2 minutes late are dropped
+- This ensures our velocity detection runs in near real-time while handling minor delays
 
 Run this query:
 
@@ -446,13 +496,12 @@ MODIFY WATERMARK FOR `event_ts` AS `event_ts` - INTERVAL '2' MINUTE;
 ```
 
 **What this does:**
-- Defines watermark on `event_ts`
+- Defines watermark on `event_ts` column
 - Allows events up to 2 minutes late
-- Helps Flink decide when event-time calculations can safely move forward
-- Enables time-based stream processing to work correctly
+- Events more than 2 minutes late are dropped
+- Enables time-based operations to work correctly
 
 **Verify:**
-
 ```sql
 SHOW CREATE TABLE `fashion.inventory.events`;
 ```
@@ -474,7 +523,7 @@ You should see the watermark definition in the output.
 4. Estimate stockout risk from remaining stock
 5. Generate alerts for downstream action
 
-Copy and run this query from [`velocity_anomaly_detection.sql`](../../../../fashion-inventory-setup/sql/velocity_anomaly_detection.sql):
+Copy and run this query from [`velocity_anomaly_detection.sql`](../../../fashion-inventory-setup/sql/velocity_anomaly_detection.sql):
 
 ```sql
 INSERT INTO `fashion.velocity.anomalies` (
@@ -536,7 +585,6 @@ WHERE eventType = 'SALE'
 WHERE eventType = 'SALE'
   AND ABS(quantityChange) >= 5
 ```
-
 Only sale events with significant quantity change generate alerts.
 
 **Severity Logic:**
@@ -547,15 +595,19 @@ CASE
     ELSE 'MEDIUM'
 END
 ```
-
 Larger quantity drops produce more urgent alerts.
 
 **Velocity Ratio:**
 ```sql
 ABS(quantityChange) / 2.0
 ```
-
 Compares current sales movement with an assumed baseline of 2 units.
+
+**Stockout Calculation:**
+```sql
+quantityAfter / NULLIF(ABS(quantityChange), 0)
+```
+Estimates hours until inventory runs out at current velocity.
 
 Click **"Run"** to start the query.
 
@@ -587,7 +639,7 @@ Click **"Run"** to start the query.
    - `fashion.agent.responses`
 3. Click on each topic and check:
    - Partitions: 1
-   - Messages: 0
+   - Messages: 0 (no data yet)
    - Schema: Registered
 
 ✅ **Checkpoint:** All topics show correct configuration.
@@ -614,45 +666,58 @@ Click **"Run"** to start the query.
 
 ### What You've Built
 
-You now have a **retail inventory velocity detection system**:
+You now have a **production-ready inventory velocity detection system**:
 
 ✅ **Data Ingestion Layer**
 - Topic: `fashion.inventory.events`
 - Schema: Validates all incoming inventory events
-- Ready to receive store and commerce inventory activity
+- Ready to receive events from POS terminals, warehouses, and e-commerce
 
 ✅ **Processing Layer**
-- Flink SQL query running continuously
-- Detects large sales-driven inventory movement
-- Produces real-time anomaly alerts
+- Flink SQL query running 24/7
+- Detects velocity spike patterns in real-time
+- Processes thousands of inventory events per second
 
 ✅ **Alert Layer**
 - Topic: `fashion.velocity.anomalies`
 - Schema: Validates velocity alerts
-- Ready for downstream consumers and automation
+- Ready for downstream consumers
+
+✅ **Agent Response Layer**
+- Topic: `fashion.agent.responses`
+- Schema: Validates agent responses
+- Ready to receive AI-powered inventory analysis results
 
 ### What Happens Next
 
 When inventory events arrive:
 1. **Validation:** Schema Registry validates format
-2. **Ingestion:** Events land in `fashion.inventory.events`
-3. **Processing:** Flink SQL analyzes incoming sales events
-4. **Detection:** Significant velocity spikes trigger alerts
+2. **Ingestion:** Events land in `fashion.inventory.events` topic
+3. **Processing:** Flink SQL continuously analyzes patterns
+4. **Detection:** Velocity spike patterns trigger alerts
 5. **Output:** Alerts written to `fashion.velocity.anomalies`
-6. **Agent Response:** Optional agent decisions can be written to `fashion.agent.responses`
-7. **Action:** Downstream consumers can react with replenishment workflows
+6. **Action:** Downstream systems consume alerts and take action
+7. **AI Analysis:** WatsonX Orchestrate agents consume velocity alerts for intelligent review
+8. **Response:** Agent decisions written to `fashion.agent.responses`
+9. **Action:** Downstream systems consume agent responses and take action
 
 ---
 
 ## 🚀 What Happens After This Lab?
 
-### Lab 1.2: Testing Inventory Velocity Scenarios
-- Configure the Python consumer app
+### Lab 2: Testing Inventory Velocity Scenarios
 - Send realistic inventory event data
-- Consume velocity alerts
-- Verify end-to-end detection behavior
+- Trigger various velocity spike patterns
+- Analyze detection accuracy
+- Tune thresholds for optimal performance
 
-[Go to Lab 1.2 →](../lab1.2-schema-registry/README.md)
+### Lab 3: WatsonX Orchestrate Integration
+- Connect AI agents to velocity alerts
+- Automate inventory decision workflows
+- Generate reorder recommendations
+- Create inventory management tickets
+
+[Go to Lab 2 →](../lab2-testing-inventory-scenarios/README.md)
 
 ---
 
@@ -661,7 +726,6 @@ When inventory events arrive:
 - [Confluent Cloud Documentation](https://docs.confluent.io/cloud/current/overview.html)
 - [Flink SQL Reference](https://docs.confluent.io/cloud/current/flink/reference/overview.html)
 - [Schema Registry Guide](https://docs.confluent.io/platform/current/schema-registry/index.html)
-- [Consumer App README](../../../../fashion-inventory-consumer/README.md)
-- [Complete Setup Guide](../../../../fashion-inventory-setup/COMPLETE_SETUP_GUIDE.md)
+- [Complete Setup Guide](../../../fashion-inventory-setup/COMPLETE_SETUP_GUIDE.md)
 
 ---
