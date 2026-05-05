@@ -107,13 +107,29 @@ Before starting Lab 1.1, ensure you have:
 #### Kafka API Key
 
 1. Open the top-right menu and click **"API keys"**
+
+    ![API keys](./images/api_key.png)
+
 2. Click **"Create key"**
+
+   ![Select Resource Kafka Group for API Key](./images/add_retail_apikey.png)
+
 3. Select **"My Account"** and click **"Next"**
+
+   ![Select Resource Kafka Group for API Key](./images/select_retail_account_for_apikey.png)
+
 4. Select resource scope for API key → **"Kafka Cluster"**
 5. Specify the Kafka **Cluster** and **Environment**, then click **"Next"**
+
+   ![Select Resource Kafka Group for API Key](./images/select_retail_resource_kafka_group_for_apikey.png)
+
 6. Add a name and description:
    - Name & Description: `fashion-inventory-app`
+
 7. Click **"Create API Key"**
+
+   ![Add Name and Description for Kafka Key](./images/add_retail_name_discription_for_kafka_key.png)
+
 8. **⚠️ IMPORTANT:** Download and save the key and secret
 
 #### Schema Registry API Key
@@ -123,9 +139,15 @@ Before starting Lab 1.1, ensure you have:
 3. Select **"My Account"** and click **"Next"**
 4. Select resource scope for API key → **"Schema Registry"**
 5. Specify **Environment**, then click **"Next"**
+
+   ![Select Resource Kafka Group for API Key](./images/select_retail_resource_sr_group_for_apikey.png)
+
 6. Add a name and description:
    - Name & Description: `fashion-inventory-schema`
 7. Click **"Create API Key"**
+
+   ![Add Name and Description for Kafka Key](./images/add_retail_name_and_discription_for_sr_key.png)
+
 8. **⚠️ IMPORTANT:** Download and save the key and secret
 
 ---
@@ -137,20 +159,28 @@ Before starting Lab 1.1, ensure you have:
 #### Get Kafka Bootstrap Server
 
 1. Navigate to your **Environment**
+
 2. Go to your **Cluster**
+
 3. Copy the link under **"Bootstrap server"**
 
-Example:
-`pkc-xxxxx.us-east-1.aws.confluent.cloud:9092`
+   Example: `pkc-xxxxx.us-east-1.aws.confluent.cloud:9092`
+
+   ![get_kafka_bootstrap](./images/get_kafka_bootstrap.png)
+
+
 
 #### Get Schema Registry URL
 
 1. Navigate to your **Environment**
+
 2. Click on **"Schema Registry"**
+
 3. Copy the link under **"Endpoints"**
 
-Example:
-`https://psrc-xxxxx.us-east-1.aws.confluent.cloud`
+   Example: `https://psrc-xxxxx.us-east-1.aws.confluent.cloud`
+
+   ![get_sr_url](./images/get_sr_url.png)
 
 ✅ **Checkpoint:** You have saved 6 values:
 
@@ -172,12 +202,29 @@ Example:
 **What you'll do:** Create a topic to receive inventory events.
 
 1. Go inside your **Environment**
+
+   ![Environment](./images/environment.png)
+
+
 2. Select your **Cluster**
+
+   ![Select Cluster](./images/select_cluster.png)
+
 3. Click **"Topics"**
+
+   ![Click on Topics](./images/click_on_topics.png)
+
 4. Click **"Add Topic"**
+
+   ![Add Topic](./images/add_input_topic_4.png)
+
 5. **Topic name:** `fashion.inventory.events`
+
 6. **Partitions:** `1`
+
 7. Click **"Create with defaults"**
+
+   ![Name Topic](./images/name_input_topic.png)
 
 **Topic Configuration:**
 - Retention: 7 days (default)
@@ -186,9 +233,19 @@ Example:
 Now create a data contract:
 
 8. Select **"Add for topic message values"**
+
 9. Click **"Add Data Contract"**
+
+   ![Add Topic](./images/add_data_contract.png)
+
 10. **Subject:** `fashion.inventory.events-value`
+
+   ![Name Data Contract](./images/name_retail_input_data_contract.png)
+
 11. **Schema type:** `JSON`
+
+   ![Select JSON Schema](./images/select_json_schema_11.png)
+
 12. **Schema:** Copy from [`fashion-inventory-event.schema.json`](../../../../fashion-inventory-setup/schemas/fashion-inventory-event.schema.json)
 
 > ⚠️ **Critical:** `eventTime` must be `"type": "integer"` for Flink compatibility.
@@ -197,6 +254,7 @@ Now create a data contract:
 
 ✅ **Checkpoint:**
 - Topic `fashion.inventory.events` appears in your topics list
+
 - Schema `fashion.inventory.events-value` shows version 1
 
 ---
@@ -206,16 +264,29 @@ Now create a data contract:
 **What you'll do:** Create a topic to store velocity anomaly alerts.
 
 1. Click **"Create topic"**
+
 2. **Topic name:** `fashion.velocity.anomalies`
+
 3. **Partitions:** `1`
+
 4. Click **"Create with defaults"**
 
-Now create a data contract:
+   ![Add Output Topic](./images/name_output_topic.png)
+
+
+Now let's Create a Data Contract
 
 5. Select **"Add for topic message values"**
+
 6. Click **"Add Data Contract"**
+
 7. **Subject:** `fashion.velocity.anomalies-value`
+
+   ![Name Data Contract](./images/name_retail_output_data_contract.png)
+
 8. **Schema type:** `JSON`
+
+
 9. **Schema:** Copy from [`velocity-anomaly-alert.schema.json`](../../../../fashion-inventory-setup/schemas/velocity-anomaly-alert.schema.json)
 10. Click **"Create"**
 

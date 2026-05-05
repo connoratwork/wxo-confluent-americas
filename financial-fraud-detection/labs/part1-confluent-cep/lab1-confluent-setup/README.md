@@ -267,9 +267,9 @@ Now let's Create a Data Contract
 
 ✅ **Checkpoint:** 
 
-Topic `bank.transactions` appears in your topics list.
+- Topic `bank.transactions` appears in your topics list.
 
-Schema `bank.transactions-value` shows version 1.
+- Schema `bank.transactions-value` shows version 1.
 
 
 ---
