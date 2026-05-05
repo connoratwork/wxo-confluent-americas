@@ -507,7 +507,7 @@ Test the complete integration from velocity detection to agent-enriched response
 Generate test inventory events that trigger velocity alerts:
 
 ```bash
-cd fashion-inventory-consumer
+cd retail-inventory-optimization/fashion-inventory-consumer
 uv run produce_inventory_events.py --csv-file ../fashion-inventory-setup/data/test_winter_jacket_spike.csv
 ```
 
@@ -518,7 +518,7 @@ This script publishes inventory events with velocity spike patterns to trigger t
 Launch the consumer that integrates with watsonx Orchestrate:
 
 ```bash
-cd fashion-inventory-consumer
+cd retail-inventory-optimization/fashion-inventory-consumer
 uv run consume_velocity_alerts_with_agent.py
 ```
 

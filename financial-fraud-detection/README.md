@@ -172,6 +172,7 @@ cd wxo-confluent-americas
 ### Install Dependencies
 
 ```bash
+cd financial-fraud-detection
 uv sync --locked
 ```
 

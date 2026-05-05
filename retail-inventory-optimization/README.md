@@ -171,6 +171,7 @@ cd wxo-confluent-americas
 ### Install Dependencies
 
 ```bash
+cd retail-inventory-optimization
 uv sync --locked
 ```
 

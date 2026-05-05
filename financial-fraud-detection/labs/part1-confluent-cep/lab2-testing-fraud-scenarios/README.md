@@ -82,7 +82,7 @@ This will create a virtual environment and install all required dependencies.
 
 1. Navigate to the `consumer-app` directory:
 ```bash
-cd consumer-app
+cd financial-fraud-detection/consumer-app
 ```
 
 2. Copy the example file:
@@ -155,7 +155,7 @@ uv run consume_fraud_alerts.py
 Open a new terminal and run the producer:
 
 ```bash
-cd consumer-app
+cd financial-fraud-detection/consumer-app
 uv run produce_test_with_current_time.py --csv-file ../confluent-setup/data/test_mixed_transactions.csv
 ```
 
