@@ -82,7 +82,7 @@ This will create a virtual environment and install all required dependencies.
 
 1. Navigate to the `fashion-inventory-consumer` directory:
 ```bash
-cd fashion-inventory-consumer
+cd retail-inventory-optimization/fashion-inventory-consumer
 ```
 
 2. Copy the example file:
@@ -153,7 +153,7 @@ uv run consume_velocity_alerts.py
 Open a new terminal and run the producer:
 
 ```bash
-cd fashion-inventory-consumer
+cd retail-inventory-optimization/fashion-inventory-consumer
 uv run produce_inventory_events.py --csv-file ../fashion-inventory-setup/data/test_winter_jacket_spike.csv
 ```
 

@@ -444,7 +444,7 @@ Test the complete integration from fraud detection to agent-enriched response.
 Generate test transactions that trigger fraud alerts:
 
 ```bash
-cd consumer-app
+cd financial-fraud-detection/consumer-app
 uv run produce_test_with_current_time.py --csv-file ../confluent-setup/data/test_global_impossible_travel.csv
 ```
 
@@ -455,7 +455,7 @@ This script publishes card-present transactions with impossible travel patterns 
 Launch the consumer that integrates with watsonx Orchestrate:
 
 ```bash
-cd consumer-app
+cd financial-fraud-detection/consumer-app
 uv run consume_fraud_alerts_with_agent.py
 ```
 

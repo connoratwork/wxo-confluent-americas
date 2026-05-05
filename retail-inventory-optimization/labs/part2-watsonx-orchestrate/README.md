@@ -1,12 +1,12 @@
-# Part 2: watsonx Orchestrate Agent Integration
+# Part 2: watsonx Orchestrate Agent Integration Using IBM BOB
 
 ## Overview
 
-In Part 2, you will integrate the inventory velocity detection pipeline from Part 1 with a watsonx Orchestrate agent. This agent reviews velocity alerts, analyzes product history and inventory context, and returns a structured response with actionable inventory recommendations.
+In Part 2, you will integrate the inventory velocity detection pipeline from Part 1 with a watsonx Orchestrate agent. This lab uses **IBM BOB** to automate the agent creation process, making it faster and more reproducible than manual UI configuration.
 
 This lab provides a complete walkthrough that results in:
 
-- A manually configured watsonx Orchestrate agent named **Fashion Inventory Alert Processor**
+- An automatically configured watsonx Orchestrate agent named **Fashion Inventory Alert Processor**
 - An inventory management knowledge base attached to the agent for intelligent decision-making
 - Integration credentials required by the Python consumer application
 - An end-to-end workflow from Kafka velocity alerts to agent-enriched responses
@@ -17,8 +17,10 @@ This lab provides a complete walkthrough that results in:
 
 By completing this lab, you will learn how to:
 
-- Create and configure a watsonx Orchestrate agent through the UI
-- Upload and attach inventory management knowledge sources to the agent
+- Set up IBM BOB with the WXO Agent Architect mode
+- Configure the watsonx Orchestrate ADK MCP servers
+- Use BOB to create and configure watsonx Orchestrate agents programmatically
+- Upload and attach inventory management knowledge sources via BOB
 - Extract runtime credentials for application integration
 - Configure the Python consumer to invoke the agent via API
 - Validate the complete velocity-alert-to-agent-response workflow
@@ -32,6 +34,8 @@ Before starting Part 2, ensure you have completed:
 - **[Part 1](../part1-confluent-cep/lab1-confluent-setup/README.md)** - Confluent inventory velocity detection pipeline
 - A working velocity detection pipeline with alerts flowing to the Kafka results topic
 - **watsonx Orchestrate instance** - [Reserve via TechZone](../../README.md#reserving-watsonx-orchestrate-on-techzone)
+- **IBM BOB** - Installed and configured on your machine
+- **IBM VPN Access** - Required for adding WXO Agent Architect mode
 
 > [!IMPORTANT]
 > If you haven't reserved a watsonx Orchestrate instance yet, follow the [Reserving watsonx Orchestrate on TechZone](../../README.md#reserving-watsonx-orchestrate-on-techzone) instructions in the main README. This typically takes 15-30 minutes to provision.
@@ -58,28 +62,117 @@ This lab extends the Part 1 velocity detection flow with an AI-powered inventory
 
 ---
 
-## Step 1: Create the Watsonx Orchestrate Agent
+## Step 1: Set Up IBM BOB with WXO Agent Architect Mode
 
-### 1.1 Create New Agent
+### 1.1 Connect to IBM VPN
+
+1. Ensure you are connected to the IBM VPN before proceeding
+2. This is required for adding the WXO Agent Architect mode
+
+### 1.2 Install WXO Agent Architect Mode
+
+1. Open IBM BOB
+2. Click on the **BOB settings icon** (gear icon)
+3. Navigate to the **Modes** tab
+4. Search for **"WXO Agent Architect"**
+5. Click **Install**
+6. Select **Global** or **Project** scope based on your preference
+7. Click **Install** to complete the installation
+
+### 1.3 Install watsonx Orchestrate MCP Servers
+
+1. In BOB settings, navigate to the **MCP** tab
+2. Search for **"Orchestrate"**
+3. You should see two MCP servers:
+   - `watsonx-orchestrate-adk-docs`
+   - `watsonx-orchestrate-adk`
+4. Install **both** MCP servers with **Global** or **Project** scope
+
+> [!NOTE]
+> The `watsonx-orchestrate-adk-docs` server provides documentation and examples, while `watsonx-orchestrate-adk` provides the tools to interact with watsonx Orchestrate.
+
+---
+
+## Step 2: Configure watsonx Orchestrate Credentials
+
+### 2.1 Extract Instance URL
 
 1. Log in to your watsonx Orchestrate environment
-2. Click **Create New Agent** in the bottom left corner
+2. Click the **profile icon** in the top right corner
+3. Select **Settings**
+4. Navigate to the **API details** tab
+5. Copy the **Service Instance URL** - this is your **`WXO_INSTANCE_URL`**
 
-   ![Create New Agent](images/1.png)
+### 2.2 Generate API Key
 
-### 1.2 Configure Agent Details
+The API key generation process differs based on your watsonx Orchestrate deployment:
 
-Fill in the agent name and description with the following **exact values**, then click **Create**.
+#### For AWS Cloud Deployment
 
-![Agent description](images/2.png)
+1. In the API details tab, click **Generate API key** button
+2. The API key will be generated directly in the interface
+3. Copy the generated key - this is your **`WXO_API_KEY`**
 
-**Agent Name:**
+#### For IBM Cloud Deployment
+
+1. In the API details tab, click **Generate API key** button
+2. You will be redirected to the **API Keys** page in IBM Cloud
+3. Click the **Create** button
+4. Enter a name for your API key (e.g., "wxo-inventory-api-key")
+5. Click **Create** to generate the key
+6. Copy the generated key - this is your **`WXO_API_KEY`**
+
+> [!IMPORTANT]
+> Keep these values secure and available for the next step.
+
+---
+
+## Step 3: Set Up watsonx Orchestrate ADK
+
+### 3.1 Navigate to Project Directory
+
+```bash
+cd retail-inventory-optimization
 ```
-Fashion Inventory Alert Processor
+
+### 3.2 Add watsonx Orchestrate Environment
+
+Replace `<WXO_INSTANCE_URL>` with your actual instance URL:
+
+```bash
+uv run orchestrate env add --name confluent_bootcamp --url <WXO_INSTANCE_URL>
 ```
 
-**Agent Description:**
-```text
+### 3.3 Activate the Environment
+
+Replace `<WXO_API_KEY>` with your actual API key:
+
+```bash
+uv run orchestrate env activate confluent_bootcamp --api-key <WXO_API_KEY>
+```
+
+> [!NOTE]
+> You should see a confirmation message indicating the environment is now active.
+
+---
+
+## Step 4: Create the Agent Using BOB
+
+### 4.1 Switch to WXO Agent Architect Mode
+
+1. In IBM BOB, click on the **mode selector**
+2. Select **WXO Agent Architect** mode
+
+### 4.2 Create the Agent
+
+Copy and paste the following prompt into BOB:
+
+```
+Create a watsonx Orchestrate agent with the following specifications:
+
+Agent Name: Fashion Inventory Alert Processor
+
+Agent Description:
 The agent that receives a fashion inventory velocity spike alert, reviews compact inventory management knowledge and product history baselines, determines urgency level, recommends reorder actions and pricing adjustments in a JSON message as output
 
 Restrictions:
@@ -89,19 +182,14 @@ Restrictions:
 - Keep the logic compact and demo-friendly
 - Make the reasoning explainable and concise
 - Publish only after the agent has formed a complete decision
-```
 
-### 1.3 Configure Agent Instructions
+Model: groq/openai/gpt-oss-120b
 
-Scroll down to the **Behavior** section and paste the following instructions:
-
-![Agent instructions](images/3.png)
-
-```text
+Agent Instructions:
 You are the Fashion Inventory Alert Response Agent in a watsonx Orchestrate demo.
 
 Purpose
-Process an incoming velocity spike alert, evaluate the product using the loaded compact knowledge sources, determine urgency level and recommended actions, construct a payload that conforms exactly to VelocityAnomalyAgentResponse in fashion-inventory-setup/schemas/agent-response.schema.json, and publish it with the tool publish_inventory_agent_response.
+Process an incoming velocity spike alert, evaluate the product using the loaded compact knowledge sources, determine urgency level and recommended actions, construct a payload that conforms exactly to format defined below.
 
 Knowledge sources (load as read-only knowledge)
 - inventory-playbook.pdf
@@ -314,12 +402,6 @@ Before calling the publish tool, check:
 
 If any rule fails, correct the payload before publishing.
 
-11. Publish
-Call publish_inventory_agent_response once, using the fully assembled and schema-compliant payload.
-Do not call the tool with partial or invalid data.
-
-12. Final output
-Return the publish confirmation from the tool as the final agent output.
 
 Restrictions
 - Do not read knowledge files as tools; use them only as loaded knowledge
@@ -344,134 +426,72 @@ When producing the final payload, think in this order:
 10. Publish
 ```
 
-> [!IMPORTANT]
-> Do not paraphrase or shorten the description or instructions. The consumer expects the agent to return a schema-aligned response, so the instructions must remain consistent with the lab design.
+> [!NOTE]
+> BOB will use the watsonx Orchestrate ADK to create the agent. Wait for confirmation that the agent has been created successfully.
 
 ---
 
-## Step 2: Upload Knowledge Files
+## Step 5: Create and Attach Knowledge Base Using BOB
 
-The agent requires inventory management knowledge to make informed decisions.
+### 5.1 Create Knowledge Base
 
-### 2.1 Add Knowledge Source
+Copy and paste the following prompt into BOB:
 
-1. Scroll to the **Knowledge** section and click **Add source**
+```
+Create a knowledge base for the "Fashion Inventory Alert Processor" agent with the following specifications:
 
-   ![Add source button](./images/4.png)
+Knowledge Base Name: inventory-alert-knowledge
 
-2. Click **New Knowledge**
+Knowledge Base Description:
+These files give the agent the reference material it needs to:
+- interpret velocity spike patterns
+- apply consistent inventory decision logic
+- explain why the alert is urgent or routine
+- recommend appropriate reorder quantities and pricing
+- stay within the response boundaries defined for the demo
 
-   ![New Knowledge](./images/5.png)
+Upload the following files from the directory "retail-inventory-optimization/labs/part2-watsonx-orchestrate/inventory-alert-demo-knowledge/":
+- agent-guardrails.pdf
+- inventory-playbook.pdf
+- decision-rules.pdf
+- product-history-baselines.csv
+- product-history-summary.txt
+- product-history-examples.txt
 
-3. Click **Upload Files**
+After creating the knowledge base, attach it to the "Fashion Inventory Alert Processor" agent.
+```
 
-   ![Upload Files](./images/6.png)
-
-### 2.2 Upload Required Files
-
-4. Upload the following files from the `inventory-alert-demo-knowledge` directory:
-   - `agent-guardrails.pdf`
-   - `inventory-playbook.pdf`
-   - `decision-rules.pdf`
-   - `product-history-baselines.csv`
-
-   ![Upload files](./images/7.png)
-
-5. Click **Next**
-
-### 2.3 Configure Knowledge Base
-
-6. Enter the knowledge base details:
-
-   **Name:**
-   ```
-   inventory-alert-knowledge
-   ```
-
-   **Description:**
-   ```
-   These files give the agent the reference material it needs to:
-
-   - interpret velocity spike patterns
-   - apply consistent inventory decision logic
-   - explain why the alert is urgent or routine
-   - recommend appropriate reorder quantities and pricing
-   - stay within the response boundaries defined for the demo
-   ```
-
-   ![Knowledge name and description](./images/8.png)
-
-7. Click **Save**
+> [!NOTE]
+> BOB will create the knowledge base, upload the files, and attach it to the agent. Wait for confirmation that the process is complete.
 
 ---
 
-## Step 3: Capture Integration Credentials
+## Step 6: Get Agent ID
 
-You need to extract several values from watsonx Orchestrate to configure the Python consumer.
+### 6.1 Retrieve Agent ID
 
-### 3.1 Extract Agent ID
+Copy and paste the following prompt into BOB:
 
-1. With the agent open, examine your browser's address bar
-2. The URL will look similar to:
-   ```
-   https://us-south.watson-orchestrate.cloud.ibm.com/build/agent/edit/<AGENT_ID>
-   ```
-3. Copy the UUID at the end of the URL - this is your **`WXO_AGENT_ID_OR_NAME`** value
+```
+Get the agent ID for the "Fashion Inventory Alert Processor" agent. I need this ID to configure my Python consumer application.
+```
 
-   ![Agent ID](./images/9.png)
-
-### 3.2 Extract Instance URL
-
-1. Click the **profile icon** in the top right corner
-2. Select **Settings**
-
-   ![Settings](./images/10.png)
-
-3. Navigate to the **API details** tab
-4. Copy the **Service Instance URL** - this is your **`WXO_INSTANCE_URL`** value
-
-   ![API details](./images/11.png)
-
-### 3.3 Generate API Key
-
-The API key generation process differs based on your watsonx Orchestrate deployment:
-
-#### For AWS Cloud Deployment
-
-1. Click **Generate API key** button
-2. The API key will be generated directly in the interface
-3. Copy the generated key - this is your **`WXO_API_KEY`** value
-
-#### For IBM Cloud Deployment
-
-1. Click **Generate API key** button
-2. You will be redirected to the **API Keys** page in IBM Cloud
-3. Click the **Create** button
-4. Enter a name for your API key (e.g., "wxo-inventory-api-key")
-5. Click **Create** to generate the key
-6. Copy the generated key - this is your **`WXO_API_KEY`** value
+BOB will return the agent ID. Copy this value - this is your **`WXO_AGENT_ID_OR_NAME`**.
 
 > [!IMPORTANT]
-> - Keep these values secure and available for the next step. The Python consumer requires them to authenticate and invoke the agent.
-> - Make sure to set `WXO_INSTANCE_CLOUD` to either `aws` or `ibmcloud` based on your deployment type.
-
-**Required Environment Variables:**
-- `WXO_INSTANCE_URL` - Service instance URL
-- `WXO_AGENT_ID_OR_NAME` - Agent UUID
-- `WXO_API_KEY` - Generated API key
-- `WXO_INSTANCE_CLOUD` - Either `aws` or `ibmcloud`
+> Keep this agent ID secure and available for the next step.
 
 ---
 
-## Step 4: Configure the Python Consumer
+## Step 7: Configure the Python Consumer
 
 Update your environment configuration to enable agent integration.
 
-### 4.1 Configure Environment Variables
+### 7.1 Configure Environment Variables
 
 1. Navigate to the `fashion-inventory-consumer` directory
 2. Copy `.env.example` to `.env` if you haven't already
-3. Add the watsonx Orchestrate credentials you captured in Step 3:
+3. Add the watsonx Orchestrate credentials:
 
 ```bash
 # Watsonx Orchestrate Configuration
@@ -481,7 +501,7 @@ WXO_INSTANCE_CLOUD=ibmcloud  # or aws
 WXO_API_KEY=<your-api-key>
 ```
 
-### 4.2 How It Works
+### 7.2 How It Works
 
 The consumer application uses these credentials through [`orchestrate_client.py`](../../fashion-inventory-consumer/orchestrate_client.py), which:
 
@@ -498,31 +518,31 @@ The workflow is handled by:
 
 ---
 
-## Step 5: Run the End-to-End Workflow
+## Step 8: Run the End-to-End Workflow
 
 Test the complete integration from velocity detection to agent-enriched response.
 
-### 5.1 Start the Test Data Producer
+### 8.1 Start the Test Data Producer
 
 Generate test inventory events that trigger velocity alerts:
 
 ```bash
-cd fashion-inventory-consumer
+cd retail-inventory-optimization/fashion-inventory-consumer
 uv run produce_inventory_events.py --csv-file ../fashion-inventory-setup/data/test_winter_jacket_spike.csv
 ```
 
 This script publishes inventory events with velocity spike patterns to trigger the detection rules from Part 1.
 
-### 5.2 Start the Agent-Enabled Consumer
+### 8.2 Start the Agent-Enabled Consumer
 
 Launch the consumer that integrates with watsonx Orchestrate:
 
 ```bash
-cd fashion-inventory-consumer
+cd retail-inventory-optimization/fashion-inventory-consumer
 uv run consume_velocity_alerts_with_agent.py
 ```
 
-### 5.3 Expected Workflow
+### 8.3 Expected Workflow
 
 The consumer will:
 
@@ -533,7 +553,7 @@ The consumer will:
 5. **Publish** the enriched response to the agent response topic
 6. **Commit** Kafka offsets after successful processing
 
-### 5.4 Monitor the Output
+### 8.4 Monitor the Output
 
 You should see structured log output showing:
 
@@ -573,11 +593,11 @@ Status        : Published successfully
 
 ---
 
-## Step 6: Validate Success
+## Step 9: Validate Success
 
 Verify that your integration is working correctly.
 
-### 6.1 Success Criteria
+### 9.1 Success Criteria
 
 Your integration is successful when:
 
@@ -587,14 +607,19 @@ Your integration is successful when:
 - ✅ The enriched response is published to the agent response topic
 - ✅ Kafka offsets are committed after successful processing
 
-### 6.2 Troubleshooting
+### 9.2 Troubleshooting
 
 If you encounter issues:
 
+**Agent Creation Errors:**
+- Verify you are connected to IBM VPN
+- Ensure the watsonx Orchestrate ADK environment is activated
+- Check that both MCP servers are installed correctly in BOB
+
 **Invalid JSON Response:**
-- Review the agent instructions in Step 1.3
-- Ensure all knowledge files were uploaded correctly
-- Check that the agent description matches exactly
+- Review the agent instructions in Step 4.2
+- Ensure all knowledge files were uploaded correctly via BOB
+- Use BOB to verify the agent configuration
 
 **Authentication Errors:**
 - Verify `WXO_API_KEY` is correct
@@ -614,7 +639,7 @@ If you encounter issues:
 Upon successful completion of this lab, you will have:
 
 **Agent Configuration**
-- A fully configured `Fashion Inventory Alert Processor` agent in watsonx Orchestrate
+- A fully configured `Fashion Inventory Alert Processor` agent in watsonx Orchestrate (created via BOB)
 - Inventory management knowledge base attached to the agent
 - Agent instructions aligned with the response schema
 
@@ -628,15 +653,11 @@ Upon successful completion of this lab, you will have:
 - Schema-validated responses published to Kafka
 - Reliable offset management for exactly-once processing
 
-This completes the integration between the event-driven velocity detection pipeline from Part 1 and the AI-powered inventory analysis workflow in Part 2. You now have a production-ready pattern for augmenting real-time event processing with generative AI decision-making.
+**BOB Skills**
+- Experience using IBM BOB for agent automation
+- Understanding of watsonx Orchestrate ADK integration
+- Knowledge of programmatic agent creation and configuration
 
----
-
-## 🔗 Resources
-
-- [watsonx Orchestrate Documentation](https://www.ibm.com/docs/en/watsonx/watson-orchestrate)
-- [Confluent Flink SQL Reference](https://docs.confluent.io/cloud/current/flink/reference/overview.html)
-- [Fashion Inventory Setup Guide](../../fashion-inventory-setup/COMPLETE_SETUP_GUIDE.md)
-- [Part 1 Labs](../part1-confluent-cep/lab1-confluent-setup/README.md)
+This completes the integration between the event-driven velocity detection pipeline from Part 1 and the AI-powered inventory analysis workflow in Part 2. You now have a production-ready pattern for augmenting real-time event processing with generative AI decision-making, with the added benefit of automated agent provisioning through IBM BOB.
 
 ---
