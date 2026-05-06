@@ -137,14 +137,42 @@ uv run orchestrate env activate confluent_bootcamp --api-key <WXO_API_KEY>
 
 ---
 
-## Step 4: Create the Agent Using BOB
+## Step 4: Create Knowledge Base Using BOB
 
 ### 4.1 Switch to WXO Agent Architect Mode
 
 1. In IBM BOB, click on the **mode selector**
 2. Select **WXO Agent Architect** mode
 
-### 4.2 Create the Agent
+### 4.2 Create Knowledge Base
+
+Copy and paste the following prompt into BOB:
+
+```
+Create a knowledge base for the "CC Fraud Alert Processor" agent with the following specifications:
+
+Knowledge Base Name: fraud-alert-knowledge
+
+Knowledge Base Description:
+These files give the agent the reference material it needs to:
+- interpret impossible-travel style fraud alerts
+- apply consistent fraud decision logic
+- explain why the alert looks suspicious
+- stay within the response boundaries defined for the demo
+
+Upload the following files from the directory "financial-fraud-detection/labs/part2-watsonx-orchestrate/fraud-alert-demo-knowledge/":
+- agent-guardrails.pdf
+- fraud-playbook.pdf
+- decision-rules.pdf
+- customer-history-baselines.csv
+```
+
+> [!NOTE]
+> BOB will create the knowledge base and upload the files. Wait for confirmation that the process is complete before proceeding to create the agent.
+
+---
+
+## Step 5: Create the Agent Using BOB
 
 Copy and paste the following prompt into BOB:
 
@@ -155,6 +183,9 @@ Agent Name: CC Fraud Alert Processor
 
 Agent Description:
 The agent that receives a fraud alert, reviews compact fraud knowledge and compact customer history, determines fraud confidence, recommends the next action in a JSON message as output
+
+Knowledge Base:
+- fraud-alert-knowledge
 
 Restrictions:
 - Do not publish partial or invalid payloads
@@ -343,39 +374,7 @@ When producing the final payload, think in this order:
 ```
 
 > [!NOTE]
-> BOB will use the watsonx Orchestrate ADK to create the agent. Wait for confirmation that the agent has been created successfully.
-
----
-
-## Step 5: Create and Attach Knowledge Base Using BOB
-
-### 5.1 Create Knowledge Base
-
-Copy and paste the following prompt into BOB:
-
-```
-Create a knowledge base for the "CC Fraud Alert Processor" agent with the following specifications:
-
-Knowledge Base Name: fraud-alert-knowledge
-
-Knowledge Base Description:
-These files give the agent the reference material it needs to:
-- interpret impossible-travel style fraud alerts
-- apply consistent fraud decision logic
-- explain why the alert looks suspicious
-- stay within the response boundaries defined for the demo
-
-Upload the following files from the directory "financial-fraud-detection/labs/part2-watsonx-orchestrate/fraud-alert-demo-knowledge/":
-- agent-guardrails.pdf
-- fraud-playbook.pdf
-- decision-rules.pdf
-- customer-history-baselines.csv
-
-After creating the knowledge base, attach it to the "CC Fraud Alert Processor" agent.
-```
-
-> [!NOTE]
-> BOB will create the knowledge base, upload the files, and attach it to the agent. Wait for confirmation that the process is complete.
+> BOB will use the watsonx Orchestrate ADK to create the agent with the knowledge base attached. Wait for confirmation that the agent has been created successfully.
 
 ---
 
