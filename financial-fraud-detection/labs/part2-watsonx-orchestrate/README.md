@@ -445,7 +445,7 @@ Generate test transactions that trigger fraud alerts:
 
 ```bash
 cd financial-fraud-detection/consumer-app
-uv run produce_test_with_current_time.py --csv-file ../confluent-setup/data/test_global_impossible_travel.csv
+uv run produce_test_with_current_time.py --csv-file ../confluent-setup/data/test_mixed_transactions.csv
 ```
 
 This script publishes card-present transactions with impossible travel patterns to trigger the fraud detection rules from Part 1.
