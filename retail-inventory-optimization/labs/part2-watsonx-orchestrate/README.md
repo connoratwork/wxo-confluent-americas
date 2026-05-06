@@ -35,7 +35,7 @@ Before starting Part 2, ensure you have completed:
 - A working velocity detection pipeline with alerts flowing to the Kafka results topic
 - **watsonx Orchestrate instance** - [Reserve via TechZone](../../README.md#reserving-watsonx-orchestrate-on-techzone)
 - **IBM BOB** - Installed and configured on your machine
-- **IBM VPN Access** - Required for adding WXO Agent Architect mode
+- **IBM VPN Access** - (Optional) For adding WXO Agent Architect mode
 
 > [!IMPORTANT]
 > If you haven't reserved a watsonx Orchestrate instance yet, follow the [Reserving watsonx Orchestrate on TechZone](../../README.md#reserving-watsonx-orchestrate-on-techzone) instructions in the main README. This typically takes 15-30 minutes to provision.
@@ -64,22 +64,33 @@ This lab extends the Part 1 velocity detection flow with an AI-powered inventory
 
 ## Step 1: Set Up IBM BOB with WXO Agent Architect Mode
 
-### 1.1 Connect to IBM VPN
+### 1.1 Verify WXO Agent Architect Mode
 
-1. Ensure you are connected to the IBM VPN before proceeding
-2. This is required for adding the WXO Agent Architect mode
+Since this repository includes the `.bob` folder with the WXO Agent Architect mode configuration, the mode should **automatically appear** in your IBM BOB installation when you open this project.
 
-### 1.2 Install WXO Agent Architect Mode
+1. Open IBM BOB in this project directory
+2. Click on the **mode selector** dropdown
+3. You should see **"WXO Agent Architect"** mode available
 
-1. Open IBM BOB
-2. Click on the **BOB settings icon** (gear icon)
-3. Navigate to the **Modes** tab
-4. Search for **"WXO Agent Architect"**
-5. Click **Install**
-6. Select **Global** or **Project** scope based on your preference
-7. Click **Install** to complete the installation
+> [!NOTE]
+> The `.bob` folder in this repository contains the custom mode and MCP server configurations, which BOB automatically detects and loads.
 
-### 1.3 Install watsonx Orchestrate MCP Servers
+### 1.2 (Optional) Manual Installation from Marketplace
+
+**If the WXO Agent Architect mode does not appear automatically**, you can install it manually from the BOB marketplace:
+
+1. Ensure you are connected to the **IBM VPN** (required for marketplace access)
+2. Open IBM BOB
+3. Click on the **BOB settings icon** (gear icon)
+4. Navigate to the **Modes** tab
+5. Search for **"WXO Agent Architect"**
+6. Click **Install**
+7. Select **Global** or **Project** scope based on your preference
+8. Click **Install** to complete the installation
+
+### 1.3 (Optional) Manual MCP Server Installation
+
+**If the watsonx Orchestrate MCP servers are not automatically configured**, you can install them manually:
 
 1. In BOB settings, navigate to the **MCP** tab
 2. Search for **"Orchestrate"**
@@ -90,6 +101,8 @@ This lab extends the Part 1 velocity detection flow with an AI-powered inventory
 
 > [!NOTE]
 > The `watsonx-orchestrate-adk-docs` server provides documentation and examples, while `watsonx-orchestrate-adk` provides the tools to interact with watsonx Orchestrate.
+
+**If you successfully see the WXO Agent Architect mode in Step 1.1, you can skip Steps 1.2 and 1.3 and proceed directly to Step 2.**
 
 ---
 

@@ -87,6 +87,8 @@ Before starting this bootcamp, ensure you have:
 ### Technical Requirements
 - **uv package manager** - [Installation instructions](#installing-uv)
   - *Modern Python package manager for dependency management*
+- **IBM BOB** - Required for Part 2 agent creation
+  - *AI coding assistant for automating watsonx Orchestrate agent setup*
 - **Git** - For cloning the repository
   - *To download the bootcamp code and resources*
 - **VS Code** or another code editor - Optional but recommended
