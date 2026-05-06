@@ -149,7 +149,7 @@ uv run orchestrate env activate confluent_bootcamp --api-key <WXO_API_KEY>
 Copy and paste the following prompt into BOB:
 
 ```
-Create a knowledge base for the "CC Fraud Alert Processor" agent with the following specifications:
+Create a knowledge base with the following specifications:
 
 Knowledge Base Name: fraud-alert-knowledge
 
@@ -179,7 +179,8 @@ Copy and paste the following prompt into BOB:
 ```
 Create a watsonx Orchestrate agent with the following specifications:
 
-Agent Name: CC Fraud Alert Processor
+Agent Display Name: CC Fraud Alert Processor
+Agent Name: CC_Fraud_Alert_Processor
 
 Agent Description:
 The agent that receives a fraud alert, reviews compact fraud knowledge and compact customer history, determines fraud confidence, recommends the next action in a JSON message as output

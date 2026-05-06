@@ -324,7 +324,7 @@ You should see both tools listed in the output. If not, review the previous step
 Copy and paste the following prompt into BOB:
 
 ```
-Create a knowledge base for the "Fashion Inventory Alert Processor" agent with the following specifications:
+Create a knowledge base with the following specifications:
 
 Knowledge Base Name: inventory-alert-knowledge
 
@@ -357,8 +357,8 @@ Copy and paste the following prompt into BOB:
 ```
 Create a watsonx Orchestrate agent with the following specifications:
 
-Agent Name: Fashion Inventory Alert Processor
-
+Agent Display Name: Fashion Inventory Alert Processor
+Agent Name: Fashion_Inventory_Alert_Processor
 Agent Description:
 The agent that receives a fashion inventory velocity spike alert, uses store location and weather data to enhance analysis, reviews compact inventory management knowledge and product history baselines, determines urgency level, recommends reorder actions and pricing adjustments in a JSON message as output
 
