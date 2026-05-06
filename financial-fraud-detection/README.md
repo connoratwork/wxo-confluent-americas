@@ -176,6 +176,10 @@ git clone https://github.ibm.com/AmericasTopTeam/wxo-confluent-americas.git
 cd wxo-confluent-americas
 ```
 
+### Open the Folder in IBM BOB (Optional)
+
+If you plan to complete Part 2 using IBM BOB, open the cloned repository folder in IBM BOB.
+
 ### Install Dependencies
 
 ```bash

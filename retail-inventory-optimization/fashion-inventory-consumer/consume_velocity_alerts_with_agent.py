@@ -195,7 +195,7 @@ def log_publish_success(payload: Dict[str, Any], topic: str) -> None:
 
 
 def main() -> None:
-    input_topic = os.getenv("ALERT_TOPIC", "fashion.velocity.anomalies.v1")
+    input_topic = os.getenv("ALERT_TOPIC", "fashion.velocity.anomalies")
     output_topic = get_agent_response_topic()
     agent_name = os.getenv("WXO_AGENT_ID_OR_NAME", "fashion-inventory-agent")
 

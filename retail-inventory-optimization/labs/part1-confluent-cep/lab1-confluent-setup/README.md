@@ -513,7 +513,7 @@ You should see the watermark definition in the output.
 
 ### 3.6 Create Velocity Detection Query
 
-**What you'll do:** Implement the core inventory velocity detection logic.
+**What you'll do:** Implement the core inventory velocity detection logic as a streaming query.
 
 **The Algorithm:**
 1. Read retail inventory sale events
@@ -522,7 +522,12 @@ You should see the watermark definition in the output.
 4. Estimate stockout risk from remaining stock
 5. Generate alerts for downstream action
 
-Copy and run this query from [`velocity_anomaly_detection.sql`](../../../fashion-inventory-setup/sql/velocity_anomaly_detection.sql):
+Copy and run this query from [`velocity_anomaly_detection.sql`](../../../fashion-inventory-setup/sql/velocity_anomaly_detection.sql).
+
+Make sure the SQL workspace is set to **Streaming** mode before you run the statement:
+1. In the Flink SQL workspace, locate the query execution mode control
+2. Select **Streaming**
+3. Then run the query
 
 ```sql
 INSERT INTO `fashion.velocity.anomalies` (
@@ -606,7 +611,7 @@ quantityAfter / NULLIF(ABS(quantityChange), 0)
 ```
 Estimates hours until inventory runs out at current velocity.
 
-Click **"Run"** to start the query.
+Click **"Run"** to start the streaming query.
 
 ✅ **Checkpoint:** Query status shows **"Running"** in Flink statements list.
 

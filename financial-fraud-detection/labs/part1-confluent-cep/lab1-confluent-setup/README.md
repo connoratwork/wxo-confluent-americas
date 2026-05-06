@@ -512,7 +512,7 @@ You should see the watermark definition in the output.
 
 ### 3.6 Create Fraud Detection Query
 
-**What you'll do:** Implement the core fraud detection logic.
+**What you'll do:** Implement the core fraud detection logic as a streaming query.
 
 **The Algorithm:**
 1. **Self-join** on `cardHash` (find pairs of transactions for same card)
@@ -521,7 +521,12 @@ You should see the watermark definition in the output.
 4. **Calculate speed:** Distance ÷ Time
 5. **Filter fraud:** Distance > 300 km AND Speed > 800 km/h
 
-Copy and run this query from [`fraud_detection.sql`](../../../confluent-setup/sql/fraud_detection.sql):
+Copy and run this query from [`fraud_detection.sql`](../../../confluent-setup/sql/fraud_detection.sql).
+
+Make sure the SQL workspace is set to **Streaming** mode before you run the statement:
+1. In the Flink SQL workspace, locate the query execution mode control
+2. Select **Streaming**
+3. Then run the query
 
 ```sql
 INSERT INTO `bank.fraud.transactions` (
@@ -635,7 +640,7 @@ distance > 300  -- More than 300 km apart
 speed > 800     -- Faster than 800 km/h (impossible for humans)
 ```
 
-Click **"Run"** to start the query.
+Click **"Run"** to start the streaming query.
 
 ✅ **Checkpoint:** Query status shows **"Running"** in Flink statements list.
 

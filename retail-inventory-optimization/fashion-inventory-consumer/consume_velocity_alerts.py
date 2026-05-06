@@ -7,14 +7,12 @@ Usage:
     python consume_velocity_alerts.py
 """
 
-import argparse
-import json
 import logging
 import os
 import sys
 from typing import Any, Dict, cast
 
-from confluent_kafka.serialization import MessageField, SerializationContext, StringDeserializer
+from confluent_kafka.serialization import MessageField, SerializationContext
 from confluent_kafka.schema_registry import SchemaRegistryClient
 from confluent_kafka.schema_registry.json_schema import JSONDeserializer
 from confluent_kafka import Consumer, KafkaError, KafkaException
@@ -134,10 +132,9 @@ def log_velocity_alert(message, payload: Dict[str, Any]) -> None:
 
 
 def main() -> None:
-    topic = os.getenv("ALERT_TOPIC", "fashion.velocity.anomalies.v1")
+    topic = os.getenv("ALERT_TOPIC", "fashion.velocity.anomalies")
     consumer = build_consumer()
     value_deserializer = build_value_deserializer()
-    key_deserializer = StringDeserializer("utf_8")
 
     consumer.subscribe([topic])
     log_startup(topic)
