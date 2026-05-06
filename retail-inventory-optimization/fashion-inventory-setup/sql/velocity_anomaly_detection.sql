@@ -1,43 +1,8 @@
 -- Velocity Anomaly Detection Query
 -- Detects when sales velocity exceeds threshold
 -- Generates alerts for items at risk of stockout
-
--- First, create the results table if it doesn't exist
-CREATE TABLE IF NOT EXISTS `fashion.velocity.anomalies.v1` (
-  `key` VARBINARY(2147483647),
-  `alertId` VARCHAR(2147483647) NOT NULL,
-  `anomalyType` VARCHAR(2147483647) NOT NULL,
-  `severity` VARCHAR(2147483647) NOT NULL,
-  `timestamp` VARCHAR(2147483647) NOT NULL,
-  `storeId` VARCHAR(2147483647) NOT NULL,
-  `productId` VARCHAR(2147483647) NOT NULL,
-  `sku` VARCHAR(2147483647) NOT NULL,
-  `size` VARCHAR(2147483647) NOT NULL,
-  `color` VARCHAR(2147483647) NOT NULL,
-  `season` VARCHAR(2147483647) NOT NULL,
-  `category` VARCHAR(2147483647) NOT NULL,
-  `brand` VARCHAR(2147483647),
-  `currentVelocity` DOUBLE NOT NULL,
-  `baselineVelocity` DOUBLE NOT NULL,
-  `velocityRatio` DOUBLE NOT NULL,
-  `currentStock` INT NOT NULL,
-  `hoursToStockout` INT NOT NULL,
-  `estimatedValue` DOUBLE NOT NULL,
-  `recommendation` VARCHAR(2147483647) NOT NULL
-)
-DISTRIBUTED BY HASH(`key`) INTO 12 BUCKETS
-WITH (
-  'changelog.mode' = 'append',
-  'connector' = 'confluent',
-  'kafka.cleanup-policy' = 'delete',
-  'kafka.retention.time' = '604800000 ms',
-  'key.format' = 'raw',
-  'value.format' = 'json-registry'
-);
-
--- Detect velocity anomalies and generate alerts
 -- Simplified version for append-only mode
-INSERT INTO `fashion.velocity.anomalies.v1` (
+INSERT INTO `fashion.velocity.anomalies` (
     `key`,
     `alertId`,
     `anomalyType`,
@@ -48,7 +13,6 @@ INSERT INTO `fashion.velocity.anomalies.v1` (
     `sku`,
     `size`,
     `color`,
-    `season`,
     `category`,
     `brand`,
     `currentVelocity`,
@@ -74,16 +38,15 @@ SELECT
     sku,
     size,
     color,
-    season,
     category,
     brand,
     CAST(ABS(quantityChange) AS DOUBLE) as currentVelocity,
-    CAST(2.0 AS DOUBLE) as baselineVelocity,  -- Assumed baseline
+    CAST(2.0 AS DOUBLE) as baselineVelocity,
     CAST(ABS(quantityChange) / 2.0 AS DOUBLE) as velocityRatio,
     quantityAfter as currentStock,
     CAST(quantityAfter / NULLIF(ABS(quantityChange), 0) AS INT) as hoursToStockout,
     CAST(quantityAfter * unitPrice AS DOUBLE) as estimatedValue,
     'IMMEDIATE_ACTION_REQUIRED' as recommendation
-FROM `fashion.inventory.events.v1`
+FROM `fashion.inventory.events`
 WHERE eventType = 'SALE'
-    AND ABS(quantityChange) >= 5;  -- Significant quantity change (removed stockout filter for testing)
+    AND ABS(quantityChange) >= 5;

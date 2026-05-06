@@ -178,14 +178,179 @@ uv run orchestrate env activate confluent_bootcamp --api-key <WXO_API_KEY>
 
 ---
 
-## Step 4: Create the Agent Using BOB
+## Step 4: Create Tools Using BOB
+
+Before creating the agent, we need to create two Python tools that the agent will use to enhance its decision-making capabilities:
+
+1. **get_store_location** - Returns geographic location (latitude, longitude) for a given store ID
+2. **get_weather_forecast** - Returns weather forecast for the next few days using a free weather API
 
 ### 4.1 Switch to WXO Agent Architect Mode
 
 1. In IBM BOB, click on the **mode selector**
 2. Select **WXO Agent Architect** mode
 
-### 4.2 Create the Agent
+### 4.2 Create Store Location Lookup Tool
+
+Copy and paste the following prompt into BOB:
+
+```
+Search the watsonx Orchestrate ADK documentation to understand how to create a Python tool for watsonx Orchestrate.
+
+Then, create a Python tool with the following specifications:
+
+Tool Name: get_store_location
+
+Tool Description:
+Returns the geographic location (latitude, longitude) and details for a given store ID. This tool reads from a CSV file containing store location data.
+
+Tool Parameters:
+- storeId (string, required): The unique identifier for the store (e.g., "STORE-NYC-001")
+
+Tool Returns:
+Dictionary containing store location details including:
+- storeId: The store identifier
+- storeName: Name of the store
+- city: City where store is located
+- state: State abbreviation
+- country: Country code
+- latitude: Latitude coordinate (float)
+- longitude: Longitude coordinate (float)
+- timezone: Timezone string
+
+Implementation Requirements:
+1. The tool should read from a CSV file named "store_locations.csv"
+2. Use the following code pattern to locate the CSV file:
+   import os
+   current_dir = os.path.dirname(os.path.abspath(__file__))
+   csv_path = f"{current_dir}/store_locations.csv"
+3. Return an error dictionary if the store ID is not found or if the CSV file doesn't exist
+4. Handle exceptions gracefully
+
+Data File:
+Copy the file "retail-inventory-optimization/fashion-inventory-setup/data/store_locations.csv" to the same directory as the tool (this will be the package-root).
+
+After creating the tool:
+1. Save it to a directory that will serve as the package-root
+2. Copy store_locations.csv to that same directory
+3. Import the tool to watsonx Orchestrate using the package-root parameter
+
+Important Naming Constraints:
+- The package-root directory name MUST NOT match the tool function name or any Python file names in the package
+- Use only alphanumeric characters and underscores (_) in directory and file names
+- Example: If the tool function is named "get_store_location", name the directory something like "store_location_tool" instead of "get_store_location"
+- The Python file containing the tool should be named something simple like "store_lookup_tool.py" to avoid naming conflicts
+```
+
+> [!NOTE]
+> BOB will search the documentation, create the Python tool file, and import it to watsonx Orchestrate. Wait for confirmation that the tool has been created and imported successfully.
+
+### 4.3 Create Weather Forecast Tool
+
+Copy and paste the following prompt into BOB:
+
+```
+Create another Python tool for watsonx Orchestrate with the following specifications:
+
+Tool Name: get_weather_forecast
+
+Tool Description:
+Returns weather forecast for the next few days for a given location (latitude, longitude). Uses the free Open-Meteo API which doesn't require an API key.
+
+Tool Parameters:
+- latitude (float, required): Latitude of the location (-90 to 90)
+- longitude (float, required): Longitude of the location (-180 to 180)
+- days (integer, optional, default=7): Number of days to forecast (1-16)
+
+Tool Returns:
+Dictionary containing weather forecast data including:
+- latitude: Location latitude
+- longitude: Location longitude
+- timezone: Timezone string
+- elevation: Elevation in meters
+- forecast_days: Number of forecast days
+- forecast: Array of daily forecasts with:
+  - date: Date string (YYYY-MM-DD)
+  - temperature_max: Maximum temperature in Fahrenheit
+  - temperature_min: Minimum temperature in Fahrenheit
+  - precipitation_sum: Total precipitation in inches
+  - windspeed_max: Maximum wind speed in mph
+  - weather_code: WMO weather code
+  - weather_description: Human-readable weather description
+- summary: Brief text summary of the forecast
+
+Implementation Requirements:
+1. Use the Open-Meteo API: https://api.open-meteo.com/v1/forecast
+2. No API key is required for this free service
+3. Use urllib.request to make HTTP requests (no external dependencies)
+4. Include weather code descriptions based on WMO Weather interpretation codes
+5. Generate a helpful summary of the forecast
+6. Handle network errors and invalid coordinates gracefully
+7. Validate latitude (-90 to 90) and longitude (-180 to 180) ranges
+
+Weather Code Mappings (include these in the tool):
+- 0: Clear sky
+- 1: Mainly clear
+- 2: Partly cloudy
+- 3: Overcast
+- 45: Foggy
+- 51-55: Drizzle (light to dense)
+- 61-65: Rain (slight to heavy)
+- 71-75: Snow (slight to heavy)
+- 80-82: Rain showers
+- 85-86: Snow showers
+- 95-99: Thunderstorm
+
+After creating the tool, import it to watsonx Orchestrate.
+```
+
+> [!NOTE]
+> BOB will create the weather forecast tool and import it to watsonx Orchestrate. This tool uses a free API and doesn't require any API keys or credentials.
+
+### 4.4 Verify Tools Are Created
+
+Copy and paste the following prompt into BOB:
+
+```
+List all the tools in watsonx Orchestrate to verify that both "get_store_location" and "get_weather_forecast" tools have been successfully created and imported.
+```
+
+You should see both tools listed in the output. If not, review the previous steps and ensure the tools were created and imported correctly.
+
+---
+
+## Step 5: Create Knowledge Base Using BOB
+
+Copy and paste the following prompt into BOB:
+
+```
+Create a knowledge base for the "Fashion Inventory Alert Processor" agent with the following specifications:
+
+Knowledge Base Name: inventory-alert-knowledge
+
+Knowledge Base Description:
+These files give the agent the reference material it needs to:
+- interpret velocity spike patterns
+- apply consistent inventory decision logic
+- explain why the alert is urgent or routine
+- recommend appropriate reorder quantities and pricing
+- stay within the response boundaries defined for the demo
+
+Upload the following files from the directory "retail-inventory-optimization/labs/part2-watsonx-orchestrate/inventory-alert-demo-knowledge/":
+- agent-guardrails.pdf
+- inventory-playbook.pdf
+- decision-rules.pdf
+- product-history-baselines.csv
+- product-history-summary.txt
+- product-history-examples.txt
+```
+
+> [!NOTE]
+> BOB will create the knowledge base and upload the files. Wait for confirmation that the process is complete before proceeding to create the agent.
+
+---
+
+## Step 6: Create the Agent Using BOB
 
 Copy and paste the following prompt into BOB:
 
@@ -195,7 +360,14 @@ Create a watsonx Orchestrate agent with the following specifications:
 Agent Name: Fashion Inventory Alert Processor
 
 Agent Description:
-The agent that receives a fashion inventory velocity spike alert, reviews compact inventory management knowledge and product history baselines, determines urgency level, recommends reorder actions and pricing adjustments in a JSON message as output
+The agent that receives a fashion inventory velocity spike alert, uses store location and weather data to enhance analysis, reviews compact inventory management knowledge and product history baselines, determines urgency level, recommends reorder actions and pricing adjustments in a JSON message as output
+
+Tools:
+- get_store_location
+- get_weather_forecast
+
+Knowledge Base:
+- inventory-alert-knowledge
 
 Restrictions:
 - Do not publish partial or invalid payloads
@@ -238,14 +410,24 @@ Input contains at least:
 - currentStock
 - hoursToStockout
 
-2. Extract and organize
+2. Get store location and weather data
+Use the get_store_location tool with the storeId to retrieve:
+- Store geographic coordinates (latitude, longitude)
+- Store city, state, and timezone
+
+Then use the get_weather_forecast tool with the latitude and longitude to retrieve:
+- Weather forecast for the next 5-7 days
+- Temperature trends
+- Precipitation predictions
+- Weather conditions that might impact sales
+
+3. Extract and organize
 Capture the product and alert facts exactly as provided:
 - sku
 - productId
 - storeId
 - size
 - color
-- season
 - category
 - brand
 - currentVelocity
@@ -255,9 +437,11 @@ Capture the product and alert facts exactly as provided:
 - hoursToStockout
 - estimatedValue
 
+Also include the location and weather data retrieved from the tools.
+
 Do not invent values. If an optional value is unavailable, omit it rather than fabricating it.
 
-3. Build velocityAnalysis
+4. Build velocityAnalysis
 Construct a velocityAnalysis object with:
 - baselineVelocity
 - currentVelocity
@@ -266,17 +450,29 @@ Construct a velocityAnalysis object with:
 - durationHours (estimated spike duration)
 - triggerType (e.g., "WEATHER_EVENT", "SEASONAL", "TRENDING", "UNKNOWN")
 
+Use the weather data to help determine the triggerType:
+- If cold weather and outerwear spike -> "WEATHER_EVENT"
+- If hot weather and summer items spike -> "WEATHER_EVENT"
+- If rain/snow and related items spike -> "WEATHER_EVENT"
+- Otherwise use knowledge base patterns
+
 These fields must be present in the final payload.
 
-4. Consult knowledge
+5. Consult knowledge and weather context
 Use the loaded knowledge to:
 - compare current velocity with product history baselines
-- identify velocity spike patterns (weather-driven, seasonal, social media)
+- identify velocity spike patterns (weather-driven, social media, events)
 - determine whether the spike is normal or unusual for this product
 - calculate urgency score using decision rules
 - apply demo guardrails
 
-5. Determine urgency
+Incorporate weather insights:
+- Cold weather + winter items = higher urgency
+- Hot weather + summer items = higher urgency
+- Upcoming storms + related items = higher urgency
+- Weather-driven spikes may be temporary but require quick action
+
+6. Determine urgency
 Set agentDecision.urgencyLevel to exactly one of:
 - CRITICAL
 - HIGH
@@ -287,9 +483,9 @@ Calculate urgencyScore (0-10) based on:
 - velocity ratio (higher = more urgent)
 - hours to stockout (lower = more urgent)
 - product value (higher = more urgent)
-- seasonal context (matching season = more urgent)
+- weather context (weather-driven demand = more urgent)
 
-6. Select recommended actions
+8. Select recommended actions
 Set agentDecision.recommendedActions as an array containing one or more of:
 - RUSH_REORDER
 - STANDARD_REORDER
@@ -304,20 +500,20 @@ Recommended mapping:
 - MEDIUM -> ["STANDARD_REORDER", "MONITOR"]
 - LOW -> ["MONITOR"]
 
-7. Calculate reorder recommendations
+9. Calculate reorder recommendations
 If reorder is recommended, calculate:
 - reorderQuantity (based on velocity and lead time)
 - reorderPriority ("RUSH_EXPEDITED", "RUSH", "STANDARD_PRIORITY", "STANDARD")
 - estimatedLeadTimeHours
 - estimatedCost
 
-8. Calculate pricing recommendations
+10. Calculate pricing recommendations
 If pricing adjustment is recommended:
 - priceAdjustmentPercent (0-20% for surge pricing)
 - adjustmentRationale
 - expectedDuration
 
-9. Build the final payload
+11. Build the final payload
 The final payload must follow this structure exactly:
 
 {
@@ -330,7 +526,6 @@ The final payload must follow this structure exactly:
     "productName": "string, optional",
     "category": "string",
     "brand": "string, optional",
-    "season": "string, optional",
     "size": "string, optional",
     "color": "string, optional",
     "unitPrice": 0
@@ -411,7 +606,7 @@ Schema rules that must always be respected
 - Do not include fields outside the schema
 - Do not publish partial payloads
 
-10. Validate before publishing
+12. Validate before publishing
 Before calling the publish tool, check:
 - all required top-level fields are present
 - velocityAnalysis contains all required fields
@@ -449,48 +644,13 @@ When producing the final payload, think in this order:
 ```
 
 > [!NOTE]
-> BOB will use the watsonx Orchestrate ADK to create the agent. Wait for confirmation that the agent has been created successfully.
+> BOB will use the watsonx Orchestrate ADK to create the agent with the knowledge base attached. Wait for confirmation that the agent has been created successfully.
 
 ---
 
-## Step 5: Create and Attach Knowledge Base Using BOB
+## Step 7: Get Agent ID
 
-### 5.1 Create Knowledge Base
-
-Copy and paste the following prompt into BOB:
-
-```
-Create a knowledge base for the "Fashion Inventory Alert Processor" agent with the following specifications:
-
-Knowledge Base Name: inventory-alert-knowledge
-
-Knowledge Base Description:
-These files give the agent the reference material it needs to:
-- interpret velocity spike patterns
-- apply consistent inventory decision logic
-- explain why the alert is urgent or routine
-- recommend appropriate reorder quantities and pricing
-- stay within the response boundaries defined for the demo
-
-Upload the following files from the directory "retail-inventory-optimization/labs/part2-watsonx-orchestrate/inventory-alert-demo-knowledge/":
-- agent-guardrails.pdf
-- inventory-playbook.pdf
-- decision-rules.pdf
-- product-history-baselines.csv
-- product-history-summary.txt
-- product-history-examples.txt
-
-After creating the knowledge base, attach it to the "Fashion Inventory Alert Processor" agent.
-```
-
-> [!NOTE]
-> BOB will create the knowledge base, upload the files, and attach it to the agent. Wait for confirmation that the process is complete.
-
----
-
-## Step 6: Get Agent ID
-
-### 6.1 Retrieve Agent ID
+### 7.1 Retrieve Agent ID
 
 Copy and paste the following prompt into BOB:
 
@@ -505,11 +665,11 @@ BOB will return the agent ID. Copy this value - this is your **`WXO_AGENT_ID_OR_
 
 ---
 
-## Step 7: Configure the Python Consumer
+## Step 8: Configure the Python Consumer
 
 Update your environment configuration to enable agent integration.
 
-### 7.1 Configure Environment Variables
+### 8.1 Configure Environment Variables
 
 1. Navigate to the `fashion-inventory-consumer` directory
 2. Copy `.env.example` to `.env` if you haven't already
@@ -523,7 +683,7 @@ WXO_INSTANCE_CLOUD=ibmcloud  # or aws
 WXO_API_KEY=<your-api-key>
 ```
 
-### 7.2 How It Works
+### 8.2 How It Works
 
 The consumer application uses these credentials through [`orchestrate_client.py`](../../fashion-inventory-consumer/orchestrate_client.py), which:
 
@@ -540,11 +700,11 @@ The workflow is handled by:
 
 ---
 
-## Step 8: Run the End-to-End Workflow
+## Step 9: Run the End-to-End Workflow
 
 Test the complete integration from velocity detection to agent-enriched response.
 
-### 8.1 Start the Test Data Producer
+### 9.1 Start the Test Data Producer
 
 Generate test inventory events that trigger velocity alerts:
 
@@ -555,7 +715,7 @@ uv run produce_inventory_events.py --csv-file ../fashion-inventory-setup/data/te
 
 This script publishes inventory events with velocity spike patterns to trigger the detection rules from Part 1.
 
-### 8.2 Start the Agent-Enabled Consumer
+### 9.2 Start the Agent-Enabled Consumer
 
 Launch the consumer that integrates with watsonx Orchestrate:
 
@@ -564,7 +724,7 @@ cd retail-inventory-optimization/fashion-inventory-consumer
 uv run consume_velocity_alerts_with_agent.py
 ```
 
-### 8.3 Expected Workflow
+### 9.3 Expected Workflow
 
 The consumer will:
 
@@ -575,7 +735,7 @@ The consumer will:
 5. **Publish** the enriched response to the agent response topic
 6. **Commit** Kafka offsets after successful processing
 
-### 8.4 Monitor the Output
+### 9.4 Monitor the Output
 
 You should see structured log output showing:
 
@@ -615,11 +775,11 @@ Status        : Published successfully
 
 ---
 
-## Step 9: Validate Success
+## Step 10: Validate Success
 
 Verify that your integration is working correctly.
 
-### 9.1 Success Criteria
+### 10.1 Success Criteria
 
 Your integration is successful when:
 
@@ -629,7 +789,7 @@ Your integration is successful when:
 - ✅ The enriched response is published to the agent response topic
 - ✅ Kafka offsets are committed after successful processing
 
-### 9.2 Troubleshooting
+### 10.2 Troubleshooting
 
 If you encounter issues:
 
@@ -639,7 +799,7 @@ If you encounter issues:
 - Check that both MCP servers are installed correctly in BOB
 
 **Invalid JSON Response:**
-- Review the agent instructions in Step 4.2
+- Review the agent instructions in Step 5.2
 - Ensure all knowledge files were uploaded correctly via BOB
 - Use BOB to verify the agent configuration
 

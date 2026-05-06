@@ -275,7 +275,6 @@ Retail-Inventory-Optimization/
 │   │   ├── velocity-anomaly-alert.schema.json
 │   │   └── agent-response.schema.json
 │   └── sql/
-│       ├── create_inventory_table.sql
 │       └── velocity_anomaly_detection.sql
 │
 └── labs/

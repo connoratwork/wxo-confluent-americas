@@ -12,7 +12,6 @@
     "sku",
     "size",
     "color",
-    "season",
     "category",
     "quantityBefore",
     "quantityAfter",
@@ -52,10 +51,6 @@
     "color": {
       "type": "string",
       "description": "Product color"
-    },
-    "season": {
-      "type": "string",
-      "description": "Season collection (Winter 2026, Summer 2026, etc.)"
     },
     "category": {
       "type": "string",

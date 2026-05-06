@@ -110,11 +110,11 @@ Reorder Priority: STANDARD_PRIORITY
 Price Adjustment: +5%
 Transfer Recommendation: Monitor, transfer not urgent
 Notifications: buying_team, store_manager
-Rationale: Seasonal velocity increase within expected range. Sufficient time to reorder. Standard priority adequate.
+Rationale: Velocity increase within expected range for summer apparel. Sufficient time to reorder. Standard priority adequate.
 
 AGENT EXPLANATION
 -----------------
-This alert is HIGH urgency. The summer dress normally sells 3.2 units per hour, but current velocity is 11.2 units per hour (3.5x baseline). This is consistent with seasonal summer patterns and heat wave conditions. Current stock of 180 units provides 16 hours of supply. Recommend standard priority reorder of 600 units with modest 5% price adjustment to optimize margin during peak season.
+This alert is HIGH urgency. The summer dress normally sells 3.2 units per hour, but current velocity is 11.2 units per hour (3.5x baseline). This velocity increase is consistent with warm weather patterns and heat wave conditions. Current stock of 180 units provides 16 hours of supply. Recommend standard priority reorder of 600 units with modest 5% price adjustment to optimize margin during peak demand.
 
 ================================================================================
 EXAMPLE 3: Regular Jeans - Steady All-Season Demand

@@ -432,7 +432,6 @@ productId         VARCHAR
 sku               VARCHAR
 size              VARCHAR
 color             VARCHAR
-season            VARCHAR
 category          VARCHAR
 brand             VARCHAR
 style             VARCHAR
@@ -537,7 +536,6 @@ INSERT INTO `fashion.velocity.anomalies` (
     `sku`,
     `size`,
     `color`,
-    `season`,
     `category`,
     `brand`,
     `currentVelocity`,
@@ -563,7 +561,6 @@ SELECT
     sku,
     size,
     color,
-    season,
     category,
     brand,
     CAST(ABS(quantityChange) AS DOUBLE) as currentVelocity,

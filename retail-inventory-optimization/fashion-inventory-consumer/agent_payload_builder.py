@@ -60,7 +60,6 @@ def build_product_details(alert: Dict[str, Any]) -> Dict[str, Any]:
         "productName": string_or_empty(alert.get("productName"), f"{alert.get('brand', '')} {alert.get('category', '')}".strip()),
         "category": string_or_empty(alert.get("category")),
         "brand": string_or_empty(alert.get("brand")),
-        "season": string_or_empty(alert.get("season")),
         "size": string_or_empty(alert.get("size")),
         "color": string_or_empty(alert.get("color")),
         "unitPrice": number_or_zero(alert.get("unitPrice")),

@@ -9,7 +9,6 @@ Usage:
 
 import argparse
 import csv
-import json
 import logging
 import os
 import sys
@@ -124,7 +123,6 @@ def csv_row_to_event(row: Dict[str, str], base_time: datetime, time_offset: int)
         "sku": row["sku"],
         "size": row["size"],
         "color": row["color"],
-        "season": row["season"],
         "category": row["category"],
         "quantityBefore": int(row["quantityBefore"]),
         "quantityAfter": int(row["quantityAfter"]),
@@ -161,7 +159,6 @@ def read_events_from_csv(csv_path: str) -> List[Dict[str, Any]]:
             "sku",
             "size",
             "color",
-            "season",
             "category",
             "quantityBefore",
             "quantityAfter",

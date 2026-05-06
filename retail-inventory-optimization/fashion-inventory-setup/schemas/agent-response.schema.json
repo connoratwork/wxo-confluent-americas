@@ -38,7 +38,6 @@
         "productName": {"type": "string"},
         "category": {"type": "string"},
         "brand": {"type": "string"},
-        "season": {"type": "string"},
         "size": {"type": "string"},
         "color": {"type": "string"},
         "unitPrice": {"type": "number"}
