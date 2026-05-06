@@ -41,6 +41,9 @@ Since this repository includes the `.bob` folder with the WXO Agent Architect mo
 1. Ensure you are connected to the **IBM VPN** (required for marketplace access)
 2. Open IBM BOB
 3. Click on the **BOB settings icon** (gear icon)
+
+   ![BOB Settings](./images/bob-settings.png)
+
 4. Navigate to the **Modes** tab
 5. Search for **"WXO Agent Architect"**
 6. Click **Install**
@@ -72,7 +75,13 @@ Since this repository includes the `.bob` folder with the WXO Agent Architect mo
 1. Log in to your watsonx Orchestrate environment
 2. Click the **profile icon** in the top right corner
 3. Select **Settings**
+
+   ![Settings](./images/settings.png)
+
 4. Navigate to the **API details** tab
+
+   ![API Details](./images/11.png)
+
 5. Copy the **Service Instance URL** - this is your **`WXO_INSTANCE_URL`**
 
 ### 2.2 Generate API Key
