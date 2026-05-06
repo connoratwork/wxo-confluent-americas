@@ -91,6 +91,13 @@ Before starting this bootcamp, ensure you have:
   - *To download the bootcamp code and resources*
 - **Code editor** (VS Code, PyCharm, etc.) - Optional but recommended
   - *For viewing and editing configuration files*
+  - *Not required if using IBM BOB for Part 2 agent setup*
+
+### Optional for Part 2 (Automated Agent Setup)
+- **IBM BOB** - For automated watsonx Orchestrate agent creation
+  - *Alternative to manual UI-based agent setup*
+  - *Provides faster, reproducible agent configuration*
+  - *See [Part 2 BOB Setup Guide](labs/part2-watsonx-orchestrate/setup-with-bob.md)*
 
 ### Knowledge Prerequisites
 - Basic understanding of SQL (SELECT, JOIN, WHERE clauses)

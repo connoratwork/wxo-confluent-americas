@@ -6,10 +6,22 @@ In Part 2, you will integrate the fraud detection pipeline from Part 1 with a wa
 
 This lab provides a complete walkthrough that results in:
 
-- A manually configured watsonx Orchestrate agent named **CC Fraud Alert Processor**
+- A configured watsonx Orchestrate agent named **CC Fraud Alert Processor**
 - A fraud knowledge base attached to the agent for intelligent decision-making
 - Integration credentials required by the Python consumer application
 - An end-to-end workflow from Kafka fraud alerts to agent-enriched responses
+
+---
+
+## Setup Options
+
+You can set up the watsonx Orchestrate agent using either of these approaches:
+
+### Option 1: Manual Setup via UI (This Guide)
+Follow the steps below to create and configure the agent manually through the watsonx Orchestrate user interface. This approach provides hands-on experience with the platform.
+
+### Option 2: Automated Setup via IBM BOB
+For a faster, automated setup using IBM BOB (watsonx Orchestrate Agent Architect mode), see the [BOB Setup Guide](./setup-with-bob.md). After completing the BOB setup, return to [Step 4](#step-4-configure-the-python-consumer) in this guide to continue with the Python consumer configuration.
 
 ---
 
