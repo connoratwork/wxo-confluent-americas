@@ -12,7 +12,6 @@ This document provides a quick overview of the ICU Patient Vitals Monitoring Sys
 - Confluent Cloud Kafka
 - Flink SQL
 - watsonx Orchestrate
-- watsonx.data (Apache Iceberg)
 - Python 3.9+
 
 ## 📁 Directory Structure
@@ -40,14 +39,12 @@ patient-vitals-monitoring/
 │   └── README.md
 │
 ├── sql/                               # SQL Queries
-│   ├── flink/                         # Flink SQL (4 files + guide)
-│   │   ├── 01_create_critical_vitals_table.sql
-│   │   ├── 02_create_standard_vitals_table.sql
-│   │   ├── 03_create_alerts_table.sql
-│   │   ├── 04_critical_vitals_detection.sql
-│   │   └── EXECUTION_GUIDE.md
-│   └── iceberg/                       # Iceberg SQL (4 files + readme)
-│       ├── 01_patient_demographics.sql
+│   └── flink/                         # Flink SQL (4 files + guide)
+│       ├── 01_create_critical_vitals_table.sql
+│       ├── 02_create_standard_vitals_table.sql
+│       ├── 03_create_alerts_table.sql
+│       ├── 04_critical_vitals_detection.sql
+│       └── EXECUTION_GUIDE.md
 │       ├── 02_encounters.sql
 │       ├── 03_04_05_remaining_tables.sql
 │       ├── 06_vital_signs_history.sql
@@ -79,21 +76,13 @@ patient-vitals-monitoring/
 │
 ├── watsonx-agent/                     # Agent Configuration
 │   ├── README.md
-│   ├── knowledge/                     # Clinical Knowledge (9 files)
-│   │   ├── clinical-thresholds.md/.pdf/.html
-│   │   ├── intervention-guidelines.md/.pdf/.html
-│   │   ├── notification-rules.md/.pdf/.html
-│   │   ├── convert_to_pdf.py
-│   │   ├── md_to_pdf_simple.py
-│   │   └── README.md
-│   └── tools/                         # watsonx.data Tools (7 files)
-│       ├── 01_query_patient_demographics.json
-│       ├── 02_query_vital_signs_baseline.json
-│       ├── 03_query_recent_encounters.json
-│       ├── 04_query_active_medications.json
-│       ├── 05_query_diagnoses_history.json
-│       ├── README.md
-│       └── SETUP_GUIDE.md
+│   └── knowledge/                     # Clinical Knowledge (9 files)
+│       ├── clinical-thresholds.md/.pdf/.html
+│       ├── intervention-guidelines.md/.pdf/.html
+│       ├── notification-rules.md/.pdf/.html
+│       ├── convert_to_pdf.py
+│       ├── md_to_pdf_simple.py
+│       └── README.md
 │
 ├── labs/                              # Hands-on Workshops
 │   ├── README.md                      # Labs overview
@@ -115,8 +104,7 @@ patient-vitals-monitoring/
 |----------|-------|-------------|
 | **Python Files** | 18 | Producers, consumers, utilities |
 | **JSON Schemas** | 6 | Kafka topic schemas |
-| **SQL Files** | 8 | Flink and Iceberg queries |
-| **JSON Tools** | 5 | watsonx.data query tools |
+| **SQL Files** | 4 | Flink queries |
 | **Markdown Docs** | 15+ | Documentation and guides |
 | **Knowledge Files** | 9 | Clinical knowledge (MD/PDF/HTML) |
 | **Config Files** | 2 | Environment configuration |
@@ -227,7 +215,6 @@ cd labs
 - Configurable thresholds
 
 ### AI-Powered Insights
-- Patient history context from watsonx.data
 - Clinical intervention recommendations
 - Automated decision support
 - Structured agent responses
@@ -256,8 +243,7 @@ cd labs
 ### For Production
 1. Follow the [Deployment Guide](Healthcare_DEPLOYMENT_GUIDE.md)
 2. Set up Confluent Cloud cluster
-3. Configure watsonx.data integration
-4. Deploy watsonx Orchestrate agent
+3. Deploy watsonx Orchestrate agent
 5. Set up monitoring and alerting
 
 ### For Learning

@@ -49,26 +49,6 @@ Test your ICU monitoring system with realistic scenarios:
 
 ---
 
-### [Lab 3: watsonx Orchestrate Agent Integration](lab3-watsonx-agent-integration/README.md)
-**Duration:** 60-90 minutes | **Difficulty:** Advanced
-
-Extend alerting with AI-assisted clinical decision support:
-- ✅ Set up watsonx.data tables for patient medical records
-- ✅ Create and configure watsonx Orchestrate agent
-- ✅ Connect agent to watsonx.data query tools
-- ✅ Upload clinical knowledge base documents
-- ✅ Deploy enriched alert consumer pipeline
-- ✅ Test and validate agent responses
-
-**What you'll build:**
-- watsonx.data Iceberg tables with patient demographics, vitals history, encounters, medications, and diagnoses
-- watsonx Orchestrate agent with 5 SQL query tools
-- Clinical knowledge base with thresholds, interventions, and notification rules
-- Consumer application integrating Kafka alerts with watsonx agent
-- Output topic: `icu.vitals.alerts.enriched` with AI-enhanced recommendations
-
-**End result:** A complete AI-powered clinical decision support system that enriches real-time alerts with patient context, baseline comparisons, medication analysis, and evidence-based recommendations.
-
 ---
 
 ## 🎓 Learning Path
@@ -90,13 +70,6 @@ Extend alerting with AI-assisted clinical decision support:
 │  └─ Tune simulation settings                               │
 └─────────────────────────────────────────────────────────────┘
                           ↓
-┌─────────────────────────────────────────────────────────────┐
-│  Lab 3: watsonx Integration                                │
-│  ├─ Create clinical decision support agent                 │
-│  ├─ Add watsonx.data tools                                 │
-│  ├─ Upload clinical knowledge                              │
-│  └─ Publish enriched alerts                                │
-└─────────────────────────────────────────────────────────────┘
 ```
 
 ## 📋 Prerequisites
@@ -208,16 +181,11 @@ By completing these labs, you will be able to:
 - ✅ Confidence in end-to-end stream processing behavior
 - ✅ Understanding of how to tune simulation and validation
 
-### After Lab 3
-- ✅ Enriched alerts with patient context and clinical recommendations
-- ✅ watsonx Orchestrate agent integration
-- ✅ End-to-end AI-powered healthcare decision support system
 
 ## 🚀 Getting Started
 
 1. Start with [Lab 1](lab1-confluent-setup/README.md) to build the core infrastructure
 2. Continue with [Lab 2](lab2-testing-vitals-scenarios/README.md) to run and validate scenarios
-3. Complete [Lab 3](lab3-watsonx-agent-integration/README.md) for AI-powered clinical decision support
 
 Each lab includes:
 - clear objectives

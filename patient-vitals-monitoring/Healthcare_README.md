@@ -4,25 +4,22 @@ Real-time ICU patient vitals monitoring system using Confluent Kafka, Flink SQL,
 
 ## 🏥 Overview
 
-This system monitors ICU patient vitals in real-time, detects critical conditions, and provides AI-powered intervention recommendations through watsonx Orchestrate integration with patient history from watsonx.data.
+This system monitors ICU patient vitals in real-time, detects critical conditions, and provides AI-powered intervention recommendations through watsonx Orchestrate integration.
 
 ## 🏗️ Architecture
 
 ```
 ICU Devices → Python Producer → Kafka Topics → Flink SQL → Alerts → watsonx Agent → Medical Staff
-                                                              ↓
-                                                    watsonx.data (Patient History)
 ```
 
 ### Components
 
-- **Kafka Topics**: 
+- **Kafka Topics**:
   - `icu.vitals.critical` - High-frequency vitals (1-5s intervals)
   - `icu.vitals.standard` - Standard vitals (15-60s intervals)
   - `icu.vitals.alerts` - Critical condition alerts
 
 - **Flink SQL**: Real-time stream processing for anomaly detection
-- **watsonx.data**: Apache Iceberg tables for EMR data
 - **watsonx Orchestrate**: AI agent for intervention recommendations
 
 ## 📊 Critical Thresholds
@@ -41,7 +38,6 @@ ICU Devices → Python Producer → Kafka Topics → Flink SQL → Alerts → wa
 
 - Confluent Cloud account
 - Python 3.9+
-- watsonx.data access
 - watsonx Orchestrate access
 
 ### Setup
@@ -66,12 +62,7 @@ ICU Devices → Python Producer → Kafka Topics → Flink SQL → Alerts → wa
    # Edit config/.env with your credentials
    ```
 
-4. **Create Iceberg Tables**
-   ```bash
-   # Execute SQL scripts in sql/iceberg/ directory
-   ```
-
-5. **Deploy Flink Queries**
+4. **Deploy Flink Queries**
    ```bash
    # Execute SQL scripts in sql/flink/ directory
    ```
@@ -96,11 +87,10 @@ ICU Devices → Python Producer → Kafka Topics → Flink SQL → Alerts → wa
 confluent-healthcare/
 ├── schemas/              # JSON schemas for Kafka topics
 ├── sql/
-│   ├── iceberg/         # EMR table DDL scripts
 │   └── flink/           # Stream processing queries
 ├── producers/           # Synthetic data generators
 ├── consumers/           # Alert consumers and processors
-├── watsonx-agent/       # Agent configuration and tools
+├── watsonx-agent/       # Agent configuration
 ├── config/              # Configuration files
 ├── tests/               # Test scripts and data
 └── docs/                # Documentation

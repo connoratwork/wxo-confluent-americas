@@ -32,7 +32,7 @@ confluent-kafka/
 │   ├── consumers/                 # Alert consumers
 │   ├── producers/                 # Vitals producers
 │   ├── schemas/                   # Healthcare schemas
-│   ├── sql/                       # Flink and Iceberg SQL
+│   ├── sql/                       # Flink SQL
 │   ├── watsonx-agent/            # Agent configuration
 │   ├── labs/                      # Healthcare-only labs
 │   │   ├── README.md
@@ -53,7 +53,7 @@ confluent-kafka/
 All content from `confluent-healthcare/` was copied to `patient-vitals-monitoring/`:
 - ✅ All Python producers and consumers
 - ✅ All JSON schemas
-- ✅ All SQL queries (Flink and Iceberg)
+- ✅ All SQL queries (Flink)
 - ✅ All watsonx agent configuration
 - ✅ All documentation files
 - ✅ Configuration templates
@@ -90,7 +90,7 @@ All internal references were updated to reflect the new structure:
 ### Lab References
 Labs now reference files in the parent directory:
 - Schemas: `../schemas/`
-- SQL: `../sql/flink/` and `../sql/iceberg/`
+- SQL: `../sql/flink/`
 - Producers: `../producers/`
 - Consumers: `../consumers/`
 - Agent: `../watsonx-agent/`

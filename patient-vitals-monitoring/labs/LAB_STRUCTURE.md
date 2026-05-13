@@ -26,7 +26,7 @@ patient-vitals-monitoring/
 ├── consumers/                         # Alert consumers and agent integration
 ├── producers/                         # Synthetic vitals producers
 ├── schemas/                           # JSON schemas for vitals and alerts
-├── sql/                               # Flink SQL and Iceberg queries
+├── sql/                               # Flink SQL queries
 ├── watsonx-agent/                    # Agent knowledge and tools
 └── [other directories]
 ```
@@ -57,17 +57,6 @@ Test your ICU monitoring system with realistic scenarios:
 
 **Location:** `labs/lab2-testing-vitals-scenarios/README.md`
 
-### Lab 3: watsonx Orchestrate Agent Integration
-**Duration:** 60-90 minutes | **Difficulty:** Advanced
-
-Extend alerting with AI-assisted clinical decision support:
-- Set up watsonx.data tables for patient medical records
-- Create and configure watsonx Orchestrate agent
-- Connect agent to watsonx.data query tools (5 SQL tools)
-- Upload clinical knowledge base documents
-- Deploy enriched alert consumer pipeline
-- Test and validate agent responses
-- Monitor complete end-to-end workflow
 
 **Location:** `labs/lab3-watsonx-agent-integration/README.md`
 
@@ -117,7 +106,7 @@ Extend alerting with AI-assisted clinical decision support:
 ### File References
 All labs reference files in the parent directory structure:
 - Schemas: `../schemas/`
-- SQL: `../sql/flink/` and `../sql/iceberg/`
+- SQL: `../sql/flink/`
 - Producers: `../producers/`
 - Consumers: `../consumers/`
 - Agent: `../watsonx-agent/`

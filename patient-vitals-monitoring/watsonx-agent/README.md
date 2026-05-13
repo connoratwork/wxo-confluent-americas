@@ -6,8 +6,7 @@ This directory contains the configuration and knowledge base for the watsonx Orc
 ## Agent Purpose
 The **ICU Vitals Alert Analyzer** agent:
 - Analyzes critical vitals alerts from Confluent Kafka
-- Queries patient medical history from watsonx.data
-- Compares current vitals against patient baselines
+- Applies clinical knowledge and best practices
 - Provides evidence-based clinical recommendations
 - Generates prioritized care team notifications
 - Assesses risk levels with confidence scores
@@ -16,11 +15,10 @@ The **ICU Vitals Alert Analyzer** agent:
 ```
 watsonx-agent/
 ├── README.md                          # This file
-├── knowledge/                         # Knowledge base documents
-│   ├── clinical-thresholds.md        # Vital sign thresholds and alert classification
-│   ├── intervention-guidelines.md    # Medical intervention protocols
-│   └── notification-rules.md         # Care team notification rules
-└── tools/                            # Agent tool configurations (defined in watsonx UI)
+└── knowledge/                         # Knowledge base documents
+    ├── clinical-thresholds.md        # Vital sign thresholds and alert classification
+    ├── intervention-guidelines.md    # Medical intervention protocols
+    └── notification-rules.md         # Care team notification rules
 ```
 
 ## Knowledge Base Documents
@@ -64,30 +62,6 @@ watsonx-agent/
 
 **Usage**: Agent uses this to determine who to notify and with what priority
 
-## Agent Tools
-
-The agent has access to 5 SQL query tools that connect to watsonx.data:
-
-### 1. query_patient_demographics
-**Purpose**: Retrieve patient demographic information  
-**Returns**: Name, age, gender, primary physician, emergency contacts
-
-### 2. query_vital_signs_baseline
-**Purpose**: Calculate patient's vital signs baseline from historical data  
-**Returns**: Average, min, max, standard deviation for each vital sign type
-
-### 3. query_recent_encounters
-**Purpose**: Get current and recent encounter information  
-**Returns**: Admission dates, diagnoses, attending physicians, locations
-
-### 4. query_active_medications
-**Purpose**: Retrieve current medications that may affect vitals  
-**Returns**: Medication names, dosages, routes, indications
-
-### 5. query_diagnoses_history
-**Purpose**: Get relevant diagnoses for clinical context  
-**Returns**: Diagnosis codes, descriptions, dates, status
-
 ## Agent Configuration
 
 ### Model Settings
@@ -100,15 +74,13 @@ Max Tokens: 2000
 ### System Prompt
 The agent uses a specialized system prompt that instructs it to:
 1. Review current vital signs and alert type
-2. Query patient history using available tools
-3. Compare against baseline
-4. Consider medications and diagnoses
-5. Assess clinical significance
-6. Recommend specific interventions
-7. Prioritize actions by urgency
-8. Identify care team to notify
+2. Apply clinical knowledge from the knowledge base
+3. Assess clinical significance and urgency
+4. Recommend specific interventions with rationale
+5. Prioritize actions by urgency
+6. Identify care team to notify
 
-See `DEPLOYMENT_GUIDE.md` for the complete system prompt.
+See `../Healthcare_DEPLOYMENT_GUIDE.md` for the complete system prompt.
 
 ## Input Format
 
@@ -160,16 +132,9 @@ The agent returns structured clinical decisions:
       }
     ],
     "clinicalInsights": [
-      "Heart rate 93% above patient's 7-day baseline average",
-      "Sustained tachycardia despite beta-blocker therapy"
-    ],
-    "baselineComparison": {
-      "parameter": "heartRate",
-      "currentValue": 145,
-      "baselineAvg": 75,
-      "percentDeviation": 93.3,
-      "trend": "INCREASING"
-    }
+      "Heart rate significantly elevated above normal threshold",
+      "Requires immediate clinical assessment and intervention"
+    ]
   },
   "notifications": [
     {
@@ -190,10 +155,10 @@ The agent returns structured clinical decisions:
 2. Use the **Test** interface
 3. Paste a sample alert payload
 4. Verify the agent:
-   - Calls appropriate tools
    - Returns structured response
    - Provides clinical recommendations
    - Includes confidence scores
+   - Applies knowledge base appropriately
 
 ### 2. Test with Consumer Application
 ```bash
@@ -211,12 +176,6 @@ Monitor logs to see agent processing in action.
 3. Test with sample alerts
 4. Deploy updated agent
 
-### Updating Tools
-1. Modify SQL queries in watsonx Orchestrate UI
-2. Test queries in watsonx.data first
-3. Update tool configuration
-4. Test agent with new tools
-
 ### Updating System Prompt
 1. Edit system prompt in watsonx Orchestrate UI
 2. Test with various alert scenarios
@@ -227,26 +186,24 @@ Monitor logs to see agent processing in action.
 
 ### Response Time
 - **Target**: < 3 seconds (p95)
-- **Optimization**: 
-  - Optimize SQL queries
-  - Use appropriate indexes
-  - Limit result sets
-  - Cache frequently accessed data
+- **Optimization**:
+  - Optimize agent prompt
+  - Streamline knowledge base
+  - Use appropriate model settings
 
 ### Accuracy
 - **Target**: > 95% clinically appropriate recommendations
 - **Optimization**:
   - Refine system prompt
-  - Update knowledge base
+  - Update knowledge base with latest guidelines
   - Add more clinical examples
   - Regular review by clinicians
 
 ### Cost
 - **Optimization**:
   - Use appropriate model size
-  - Optimize token usage
-  - Batch similar queries
-  - Cache common responses
+  - Optimize token usage in prompts
+  - Efficient knowledge base structure
 
 ## Maintenance
 
@@ -257,7 +214,6 @@ Monitor logs to see agent processing in action.
 
 ### Monthly
 - Update knowledge base with new guidelines
-- Review and optimize SQL queries
 - Analyze agent decision patterns
 - Collect feedback from clinical staff
 

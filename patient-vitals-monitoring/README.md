@@ -4,26 +4,23 @@ Real-time ICU patient vitals monitoring system using Confluent Kafka, Flink SQL,
 
 ## 🏥 Overview
 
-This system monitors ICU patient vitals in real-time, detects critical conditions, and provides AI-powered intervention recommendations through watsonx Orchestrate integration with patient history from watsonx.data.
+This system monitors ICU patient vitals in real-time, detects critical conditions, and provides AI-powered intervention recommendations through watsonx Orchestrate integration.
 
 ## 🏗️ Architecture
 
 ```
 ICU Devices → Python Producer → Kafka Topics → Flink SQL → Alerts → watsonx Agent → Medical Staff
-                                                              ↓
-                                                    watsonx.data (Patient History)
 ```
 
 ### Components
 
-- **Kafka Topics**: 
+- **Kafka Topics**:
   - `icu.vitals.critical` - High-frequency vitals (1-5s intervals)
   - `icu.vitals.standard` - Standard vitals (15-60s intervals)
   - `icu.vitals.alerts` - Critical condition alerts
   - `icu.vitals.alerts.enriched` - AI-enriched alerts with recommendations
 
 - **Flink SQL**: Real-time stream processing for anomaly detection
-- **watsonx.data**: Apache Iceberg tables for EMR data
 - **watsonx Orchestrate**: AI agent for intervention recommendations
 
 ## 📊 Critical Thresholds
@@ -42,7 +39,6 @@ ICU Devices → Python Producer → Kafka Topics → Flink SQL → Alerts → wa
 
 - Confluent Cloud account
 - Python 3.9+
-- watsonx.data access
 - watsonx Orchestrate access
 
 ### Setup
@@ -67,12 +63,7 @@ ICU Devices → Python Producer → Kafka Topics → Flink SQL → Alerts → wa
    # Edit config/.env with your credentials
    ```
 
-4. **Create Iceberg Tables**
-   ```bash
-   # Execute SQL scripts in sql/iceberg/ directory
-   ```
-
-5. **Deploy Flink Queries**
+4. **Deploy Flink Queries**
    ```bash
    # Execute SQL scripts in sql/flink/ directory
    # See sql/flink/EXECUTION_GUIDE.md for details
@@ -117,12 +108,6 @@ patient-vitals-monitoring/
 │   ├── vitals-alert-agent-response.schema.json
 │   └── README.md
 ├── sql/                               # SQL queries
-│   ├── iceberg/                       # EMR table DDL scripts
-│   │   ├── 01_patient_demographics.sql
-│   │   ├── 02_encounters.sql
-│   │   ├── 03_04_05_remaining_tables.sql
-│   │   ├── 06_vital_signs_history.sql
-│   │   └── README.md
 │   └── flink/                         # Stream processing queries
 │       ├── 01_create_critical_vitals_table.sql
 │       ├── 02_create_standard_vitals_table.sql
@@ -143,21 +128,13 @@ patient-vitals-monitoring/
 │   ├── agent_response_validator.py    # Response validator
 │   ├── requirements.txt
 │   └── README.md
-├── watsonx-agent/                     # Agent configuration and tools
+├── watsonx-agent/                     # Agent configuration
 │   ├── README.md
-│   ├── knowledge/                     # Clinical knowledge base
-│   │   ├── clinical-thresholds.md
-│   │   ├── intervention-guidelines.md
-│   │   ├── notification-rules.md
-│   │   └── README.md
-│   └── tools/                         # watsonx.data query tools
-│       ├── 01_query_patient_demographics.json
-│       ├── 02_query_vital_signs_baseline.json
-│       ├── 03_query_recent_encounters.json
-│       ├── 04_query_active_medications.json
-│       ├── 05_query_diagnoses_history.json
-│       ├── README.md
-│       └── SETUP_GUIDE.md
+│   └── knowledge/                     # Clinical knowledge base
+│       ├── clinical-thresholds.md
+│       ├── intervention-guidelines.md
+│       ├── notification-rules.md
+│       └── README.md
 ├── labs/                              # Hands-on workshops
 │   ├── README.md                      # Labs overview
 │   ├── LAB_STRUCTURE.md               # Lab organization
@@ -199,7 +176,6 @@ Follow the labs in order for a complete learning experience:
 
 3. **watsonx Agent Integration** (Advanced)
    - Configure watsonx Orchestrate agent
-   - Set up watsonx.data tools
    - Deploy enriched alert pipeline
 
 ## 🔐 Security & Compliance
@@ -276,10 +252,6 @@ SCHEMA_REGISTRY_API_SECRET=your-sr-secret
 WXO_API_KEY=your-wxo-key
 WXO_AGENT_ID=your-agent-id
 WXO_BASE_URL=https://your-wxo-instance.com
-
-# watsonx.data (Optional)
-WATSONX_DATA_URL=your-watsonx-data-url
-WATSONX_DATA_API_KEY=your-data-key
 ```
 
 ## 🚨 Troubleshooting

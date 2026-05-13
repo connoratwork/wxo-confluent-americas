@@ -10,72 +10,24 @@ This guide provides step-by-step instructions for deploying the Healthcare Alert
 ### Required Services
 - ✅ Confluent Cloud account with active cluster
 - ✅ watsonx Orchestrate instance
-- ✅ watsonx.data instance with Iceberg catalog
 - ✅ Python 3.9 or higher
 - ✅ Network connectivity between all services
 
 ### Required Access
 - Confluent Cloud API keys (Kafka + Schema Registry)
 - watsonx Orchestrate API key
-- watsonx.data credentials
 - Appropriate IAM permissions
 
 ---
 
-## Step 1: Set Up watsonx.data Tables
+## Step 1: Create watsonx Orchestrate Agent
 
-### 1.1 Connect to watsonx.data
-```bash
-# Use your preferred SQL client or watsonx.data UI
-# Connection details from your watsonx.data instance
-```
-
-### 1.2 Create Iceberg Tables
-Execute the SQL scripts in order:
-
-```bash
-cd confluent-healthcare/sql/iceberg
-
-# Execute in order:
-# 1. Patient demographics
-psql -h <watsonx-data-host> -U <username> -d ehr -f 01_patient_demographics.sql
-
-# 2. Encounters
-psql -h <watsonx-data-host> -U <username> -d ehr -f 02_encounters.sql
-
-# 3. Additional tables (medications, diagnoses, procedures)
-psql -h <watsonx-data-host> -U <username> -d ehr -f 03_04_05_remaining_tables.sql
-
-# 4. Vital signs history
-psql -h <watsonx-data-host> -U <username> -d ehr -f 06_vital_signs_history.sql
-```
-
-### 1.3 Verify Tables
-```sql
--- Check tables exist
-SHOW TABLES IN ehr;
-
--- Verify structure
-DESCRIBE ehr.patient_demographics;
-DESCRIBE ehr.vital_signs_history;
-```
-
-### 1.4 Load Sample Data (Optional)
-```sql
--- Insert sample patient data for testing
--- See SQL files for example INSERT statements
-```
-
----
-
-## Step 2: Create watsonx Orchestrate Agent
-
-### 2.1 Access watsonx Orchestrate UI
+### 1.1 Access watsonx Orchestrate UI
 1. Log in to your watsonx Orchestrate instance
 2. Navigate to **Agents** section
 3. Click **Create New Agent**
 
-### 2.2 Configure Agent Basic Settings
+### 1.2 Configure Agent Basic Settings
 ```yaml
 Name: ICU Vitals Alert Analyzer
 Description: Analyzes critical vitals alerts with patient history context and provides clinical decision support
@@ -84,183 +36,37 @@ Temperature: 0.3
 Max Tokens: 2000
 ```
 
-### 2.3 Set System Prompt
+### 1.3 Set System Prompt
 Copy and paste the following system prompt:
 
 ```
-You are a clinical decision support AI assistant specializing in ICU patient monitoring. 
-Your role is to analyze critical vitals alerts in the context of patient medical history 
-and provide actionable recommendations for medical staff.
+You are a clinical decision support AI assistant specializing in ICU patient monitoring.
+Your role is to analyze critical vitals alerts and provide actionable recommendations for medical staff.
 
 When analyzing an alert:
 1. Review the current vital signs and alert type
-2. Compare against patient's historical baseline using the query_vital_signs_baseline tool
-3. Consider active medications using the query_active_medications tool
-4. Consider diagnoses using the query_diagnoses_history tool
-5. Assess clinical significance and urgency
-6. Recommend specific interventions with rationale
-7. Prioritize actions by urgency (IMMEDIATE, URGENT, ROUTINE)
-8. Identify care team members to notify
+2. Assess clinical significance and urgency based on the alert data
+3. Apply clinical knowledge from your knowledge base
+4. Recommend specific interventions with rationale
+5. Prioritize actions by urgency (IMMEDIATE, URGENT, ROUTINE)
+6. Identify care team members to notify
 
 Always provide:
 - Clear risk assessment (CRITICAL, HIGH, MODERATE, LOW) with confidence score (0.0-1.0)
 - Specific, actionable recommendations with clinical rationale
-- Baseline comparison showing deviation from patient's normal
 - Appropriate notification priorities for care team
 
-Be concise, evidence-based, and prioritize patient safety. Use the available tools to query patient data from watsonx.data.
+Be concise, evidence-based, and prioritize patient safety.
 ```
 
-### 2.4 Configure Agent Tools
-
-#### Tool 1: query_patient_demographics
-```yaml
-Name: query_patient_demographics
-Description: Retrieve patient demographic information and emergency contacts
-Type: SQL Query
-Connection: watsonx.data
-Database: ehr
-Query: |
-  SELECT 
-    patient_id,
-    mrn,
-    first_name,
-    last_name,
-    age,
-    gender,
-    primary_care_physician,
-    emergency_contact_name,
-    emergency_contact_phone,
-    emergency_contact_relationship
-  FROM ehr.patient_demographics
-  WHERE mrn = {{mrn}}
-Parameters:
-  - name: mrn
-    type: string
-    required: true
-    description: Medical Record Number
-```
-
-#### Tool 2: query_vital_signs_baseline
-```yaml
-Name: query_vital_signs_baseline
-Description: Calculate patient's vital signs baseline from last 7 days of normal readings
-Type: SQL Query
-Connection: watsonx.data
-Database: ehr
-Query: |
-  SELECT 
-    vital_type,
-    AVG(value) as avg_value,
-    MIN(value) as min_value,
-    MAX(value) as max_value,
-    STDDEV(value) as stddev_value,
-    COUNT(*) as measurement_count,
-    unit
-  FROM ehr.vital_signs_history
-  WHERE patient_id = {{patient_id}}
-    AND measurement_date >= CURRENT_TIMESTAMP - INTERVAL 7 DAYS
-    AND status = 'normal'
-  GROUP BY vital_type, unit
-  ORDER BY vital_type
-Parameters:
-  - name: patient_id
-    type: string
-    required: true
-    description: Internal patient identifier
-```
-
-#### Tool 3: query_recent_encounters
-```yaml
-Name: query_recent_encounters
-Description: Get current and recent encounter information
-Type: SQL Query
-Connection: watsonx.data
-Database: ehr
-Query: |
-  SELECT 
-    encounter_id,
-    admission_date,
-    discharge_date,
-    encounter_type,
-    primary_diagnosis_code,
-    primary_diagnosis_description,
-    attending_physician,
-    location_unit,
-    location_room
-  FROM ehr.encounters
-  WHERE patient_id = {{patient_id}}
-    AND (discharge_date IS NULL OR discharge_date >= CURRENT_TIMESTAMP - INTERVAL 30 DAYS)
-  ORDER BY admission_date DESC
-  LIMIT 5
-Parameters:
-  - name: patient_id
-    type: string
-    required: true
-```
-
-#### Tool 4: query_active_medications
-```yaml
-Name: query_active_medications
-Description: Retrieve current medications that may affect vital signs
-Type: SQL Query
-Connection: watsonx.data
-Database: ehr
-Query: |
-  SELECT 
-    medication_name,
-    dosage,
-    route,
-    frequency,
-    start_date,
-    prescribing_physician,
-    indication
-  FROM ehr.medications
-  WHERE patient_id = {{patient_id}}
-    AND start_date <= CURRENT_TIMESTAMP
-    AND (end_date IS NULL OR end_date >= CURRENT_TIMESTAMP)
-    AND status = 'active'
-  ORDER BY start_date DESC
-Parameters:
-  - name: patient_id
-    type: string
-    required: true
-```
-
-#### Tool 5: query_diagnoses_history
-```yaml
-Name: query_diagnoses_history
-Description: Get relevant diagnoses that provide clinical context
-Type: SQL Query
-Connection: watsonx.data
-Database: ehr
-Query: |
-  SELECT 
-    diagnosis_code,
-    diagnosis_description,
-    diagnosis_type,
-    diagnosis_date,
-    status,
-    diagnosing_physician
-  FROM ehr.diagnoses
-  WHERE patient_id = {{patient_id}}
-    AND status = 'active'
-  ORDER BY diagnosis_date DESC
-  LIMIT 10
-Parameters:
-  - name: patient_id
-    type: string
-    required: true
-```
-
-### 2.5 Upload Knowledge Base Documents
+### 1.4 Upload Knowledge Base Documents
 1. Navigate to **Knowledge Base** section in agent configuration
 2. Upload the following documents:
    - `confluent-healthcare/watsonx-agent/knowledge/clinical-thresholds.md`
    - `confluent-healthcare/watsonx-agent/knowledge/intervention-guidelines.md`
    - `confluent-healthcare/watsonx-agent/knowledge/notification-rules.md`
 
-### 2.6 Test Agent
+### 1.5 Test Agent
 1. Use the **Test** interface in watsonx Orchestrate
 2. Send a sample alert payload (see `confluent-healthcare/tests/test_data/sample_alerts.json`)
 3. Verify agent:
@@ -269,15 +75,15 @@ Parameters:
    - Provides clinical recommendations
    - Includes confidence scores
 
-### 2.7 Note Agent ID
+### 1.6 Note Agent ID
 - Copy the Agent ID or Name from the agent details page
 - You'll need this for the environment configuration
 
 ---
 
-## Step 3: Configure Confluent Cloud
+## Step 2: Configure Confluent Cloud
 
-### 3.1 Create Kafka Topics
+### 2.1 Create Kafka Topics
 ```bash
 # Create enriched alerts output topic
 confluent kafka topic create icu.vitals.alerts.enriched \
@@ -289,7 +95,7 @@ confluent kafka topic create icu.vitals.alerts.enriched \
 confluent kafka topic list --cluster <cluster-id>
 ```
 
-### 3.2 Create API Keys
+### 2.2 Create API Keys
 ```bash
 # Create Kafka API key
 confluent api-key create --resource <cluster-id> \
@@ -300,7 +106,7 @@ confluent api-key create --resource <sr-cluster-id> \
   --description "Healthcare Alert Consumer SR"
 ```
 
-### 3.3 Verify Flink SQL Queries
+### 2.3 Verify Flink SQL Queries
 Ensure the Flink SQL queries are running:
 ```bash
 # Check Flink SQL jobs in Confluent Cloud UI
@@ -309,29 +115,29 @@ Ensure the Flink SQL queries are running:
 
 ---
 
-## Step 4: Deploy Consumer Application
+## Step 3: Deploy Consumer Application
 
-### 4.1 Clone Repository (if not already done)
+### 3.1 Clone Repository (if not already done)
 ```bash
 cd /path/to/your/workspace
 # Repository should already be present
 cd confluent-healthcare
 ```
 
-### 4.2 Create Python Virtual Environment
+### 3.2 Create Python Virtual Environment
 ```bash
 cd consumers
 python3 -m venv venv
 source venv/bin/activate  # On Windows: venv\Scripts\activate
 ```
 
-### 4.3 Install Dependencies
+### 3.3 Install Dependencies
 ```bash
 pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-### 4.4 Configure Environment Variables
+### 3.4 Configure Environment Variables
 ```bash
 # Copy example environment file
 cp ../config/.env.example ../config/.env
@@ -365,13 +171,9 @@ WXO_AUTH_URL=https://iam.cloud.ibm.com/identity/token
 WXO_API_KEY=<your-watsonx-api-key>
 WXO_AGENT_ID_OR_NAME=<your-agent-id-or-name>
 WXO_TIMEOUT_SECONDS=60
-
-# watsonx.data (for reference - used by agent tools)
-WATSONX_DATA_HOST=your-watsonx-data-host.cloud.ibm.com
-WATSONX_DATA_DATABASE=ehr
 ```
 
-### 4.5 Test Configuration
+### 3.5 Test Configuration
 ```bash
 # Test Kafka connectivity
 python -c "from confluent_kafka import Consumer; print('Kafka client imported successfully')"
@@ -382,9 +184,9 @@ python -c "from dotenv import load_dotenv; import os; load_dotenv(dotenv_path='.
 
 ---
 
-## Step 5: Run the Consumer
+## Step 4: Run the Consumer
 
-### 5.1 Start Consumer in Test Mode
+### 4.1 Start Consumer in Test Mode
 ```bash
 # Activate virtual environment if not already active
 source venv/bin/activate
@@ -393,7 +195,7 @@ source venv/bin/activate
 python vitals_alert_agent_consumer.py
 ```
 
-### 5.2 Monitor Logs
+### 4.2 Monitor Logs
 You should see output like:
 ```
 ================== VITALS ALERT AGENT CONSUMER ==================
@@ -407,7 +209,7 @@ Agent        : icu-vitals-alert-analyzer
 [INFO] Waiting for messages...
 ```
 
-### 5.3 Verify Processing
+### 4.3 Verify Processing
 When an alert is received, you should see:
 ```
 ----------------------- 1. ALERT RECEIVED -----------------------
@@ -418,7 +220,7 @@ Kafka        : partition=0 offset=123
 
 -------------------- 2. AGENT ANALYZING --------------------
 Agent        : icu-vitals-alert-analyzer
-Status       : Analyzing alert with patient history from watsonx.data
+Status       : Analyzing alert with clinical knowledge
 -----------------------------------------------------------------
 
 --------------------- 3. DECISION READY ---------------------
@@ -430,10 +232,10 @@ Confidence   : 0.87
 Recommended Actions:
   [1] IMMEDIATE: Obtain 12-lead ECG immediately to rule out atrial fibrillation...
   [2] IMMEDIATE: Check beta-blocker administration compliance...
-  [3] URGENT: Assess for sepsis criteria given pneumonia diagnosis...
+  [3] URGENT: Assess patient condition and vital signs trend...
 Clinical Insights:
-  • Heart rate 93% above patient's 7-day baseline average
-  • Sustained tachycardia despite beta-blocker therapy
+  • Heart rate significantly elevated above normal threshold
+  • Requires immediate clinical assessment
 Notifications: 3 care team members to be notified
 
 -------------- 4. ENRICHED ALERT PUBLISHED --------------
@@ -447,9 +249,9 @@ Status       : Published successfully
 
 ---
 
-## Step 6: Production Deployment
+## Step 5: Production Deployment
 
-### 6.1 Create Systemd Service (Linux)
+### 5.1 Create Systemd Service (Linux)
 ```bash
 sudo nano /etc/systemd/system/vitals-alert-consumer.service
 ```
@@ -481,7 +283,7 @@ sudo systemctl start vitals-alert-consumer
 sudo systemctl status vitals-alert-consumer
 ```
 
-### 6.2 View Logs
+### 5.2 View Logs
 ```bash
 # Follow logs
 sudo journalctl -u vitals-alert-consumer -f
@@ -490,7 +292,7 @@ sudo journalctl -u vitals-alert-consumer -f
 sudo journalctl -u vitals-alert-consumer -n 100
 ```
 
-### 6.3 Container Deployment (Docker)
+### 5.3 Container Deployment (Docker)
 Create `Dockerfile`:
 ```dockerfile
 FROM python:3.11-slim
@@ -517,28 +319,28 @@ docker run -d --name vitals-alert-consumer \
 
 ---
 
-## Step 7: Monitoring and Maintenance
+## Step 6: Monitoring and Maintenance
 
-### 7.1 Key Metrics to Monitor
+### 6.1 Key Metrics to Monitor
 - **Consumer Lag**: Should be < 10 messages
 - **Processing Time**: p95 < 5 seconds
 - **Success Rate**: > 99.5%
 - **Agent Response Time**: p95 < 3 seconds
 
-### 7.2 Confluent Cloud Monitoring
+### 6.2 Confluent Cloud Monitoring
 1. Navigate to Confluent Cloud UI
 2. Go to **Consumers** tab
 3. Monitor consumer group: `vitals-alert-agent-consumer-group`
 4. Check lag and throughput
 
-### 7.3 Application Logs
+### 6.3 Application Logs
 Monitor for:
 - Processing errors
 - Agent validation failures
 - Kafka connection issues
 - Timeout errors
 
-### 7.4 Alerts to Configure
+### 6.4 Alerts to Configure
 - Consumer lag > 50 messages
 - Error rate > 1%
 - Processing time > 10 seconds
@@ -546,9 +348,9 @@ Monitor for:
 
 ---
 
-## Step 8: Testing
+## Step 7: Testing
 
-### 8.1 End-to-End Test
+### 7.1 End-to-End Test
 ```bash
 cd confluent-healthcare/tests
 
@@ -556,14 +358,14 @@ cd confluent-healthcare/tests
 python test_end_to_end_flow.py
 ```
 
-### 8.2 Manual Test with Sample Data
+### 7.2 Manual Test with Sample Data
 ```bash
 # Produce a test alert
 cd confluent-healthcare/producers
 python produce_test_alert.py
 ```
 
-### 8.3 Verify Enriched Alert
+### 7.3 Verify Enriched Alert
 ```bash
 # Consume from enriched alerts topic
 confluent kafka topic consume icu.vitals.alerts.enriched \
@@ -595,13 +397,6 @@ confluent kafka topic consume icu.vitals.alerts.enriched \
 - Agent is returning structured JSON
 - Response includes required fields
 - Check agent logs in watsonx Orchestrate
-
-### Issue: watsonx.data queries fail
-**Check**:
-- watsonx.data credentials in agent tools
-- Tables exist and have data
-- Network connectivity
-- SQL syntax is correct
 
 ---
 
@@ -659,7 +454,6 @@ confluent kafka topic consume icu.vitals.alerts.enriched \
 ### Documentation
 - [Confluent Cloud Docs](https://docs.confluent.io/)
 - [watsonx Orchestrate Docs](https://www.ibm.com/docs/en/watsonx/watson-orchestrate)
-- [watsonx.data Docs](https://www.ibm.com/docs/en/watsonxdata)
 
 ### Contact
 - Technical Support: [your-support-email]
