@@ -1,0 +1,193 @@
+{
+  "$id": "https://healthcare.example.com/schemas/icu-vitals-critical.json",
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "High-frequency critical vitals for topic: icu.vitals.critical (1-5 second intervals)",
+  "properties": {
+    "criticalVitals": {
+      "description": "High-frequency critical vital signs",
+      "properties": {
+        "bloodPressure": {
+          "properties": {
+            "diastolic": {
+              "maximum": 200,
+              "minimum": 0,
+              "type": "number"
+            },
+            "mean": {
+              "maximum": 250,
+              "minimum": 0,
+              "type": "number"
+            },
+            "method": {
+              "enum": [
+                "invasive",
+                "non-invasive",
+                "manual"
+              ],
+              "type": "string"
+            },
+            "status": {
+              "enum": [
+                "normal",
+                "low",
+                "high",
+                "critical"
+              ],
+              "type": "string"
+            },
+            "systolic": {
+              "maximum": 300,
+              "minimum": 0,
+              "type": "number"
+            },
+            "unit": {
+              "default": "mmHg",
+              "enum": [
+                "mmHg"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "systolic",
+            "diastolic",
+            "unit"
+          ],
+          "type": "object"
+        },
+        "heartRate": {
+          "properties": {
+            "source": {
+              "enum": [
+                "ECG",
+                "pulse_oximeter",
+                "manual"
+              ],
+              "type": "string"
+            },
+            "status": {
+              "enum": [
+                "normal",
+                "low",
+                "high",
+                "critical"
+              ],
+              "type": "string"
+            },
+            "unit": {
+              "default": "bpm",
+              "enum": [
+                "bpm"
+              ],
+              "type": "string"
+            },
+            "value": {
+              "maximum": 300,
+              "minimum": 0,
+              "type": "number"
+            }
+          },
+          "required": [
+            "value",
+            "unit"
+          ],
+          "type": "object"
+        },
+        "oxygenSaturation": {
+          "properties": {
+            "fiO2": {
+              "maximum": 100,
+              "minimum": 21,
+              "type": "number"
+            },
+            "status": {
+              "enum": [
+                "normal",
+                "low",
+                "critical"
+              ],
+              "type": "string"
+            },
+            "unit": {
+              "default": "%",
+              "enum": [
+                "%"
+              ],
+              "type": "string"
+            },
+            "value": {
+              "maximum": 100,
+              "minimum": 0,
+              "type": "number"
+            }
+          },
+          "required": [
+            "value",
+            "unit"
+          ],
+          "type": "object"
+        }
+      },
+      "type": "object"
+    },
+    "deviceId": {
+      "description": "Unique identifier of the monitoring device",
+      "type": "string"
+    },
+    "encounterId": {
+      "description": "Unique encounter/admission identifier",
+      "type": "string"
+    },
+    "location": {
+      "properties": {
+        "bed": {
+          "type": "string"
+        },
+        "room": {
+          "type": "string"
+        },
+        "unit": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "metadata": {
+      "properties": {
+        "dataQuality": {
+          "enum": [
+            "good",
+            "fair",
+            "poor",
+            "artifact"
+          ],
+          "type": "string"
+        },
+        "signalStrength": {
+          "maximum": 100,
+          "minimum": 0,
+          "type": "number"
+        }
+      },
+      "type": "object"
+    },
+    "patientId": {
+      "description": "Unique patient identifier (MRN)",
+      "pattern": "^[A-Z0-9]{6,12}$",
+      "type": "string"
+    },
+    "timestamp": {
+      "description": "ISO 8601 timestamp of the measurement",
+      "format": "date-time",
+      "type": "string"
+    }
+  },
+  "required": [
+    "patientId",
+    "timestamp",
+    "deviceId",
+    "criticalVitals"
+  ],
+  "title": "ICU Critical Vitals Schema",
+  "type": "object"
+}

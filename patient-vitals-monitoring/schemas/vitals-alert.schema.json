@@ -1,0 +1,212 @@
+{
+  "$id": "https://healthcare.example.com/schemas/vitals-alert.json",
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "Critical vitals alert schema for topic: icu.vitals.alerts",
+  "properties": {
+    "alertId": {
+      "description": "Unique alert identifier",
+      "type": "string"
+    },
+    "patientId": {
+      "description": "Unique patient identifier (MRN)",
+      "pattern": "^[A-Z0-9]{6,12}$",
+      "type": "string"
+    },
+    "encounterId": {
+      "description": "Unique encounter/admission identifier",
+      "type": "string"
+    },
+    "timestamp": {
+      "description": "ISO 8601 timestamp when alert was generated",
+      "format": "date-time",
+      "type": "string"
+    },
+    "alertType": {
+      "description": "Type of critical condition detected",
+      "enum": [
+        "TACHYCARDIA",
+        "BRADYCARDIA",
+        "HYPOXEMIA",
+        "HYPERTENSIVE_CRISIS",
+        "HYPOTENSION",
+        "HYPOTHERMIA",
+        "HYPERTHERMIA",
+        "TACHYPNEA",
+        "BRADYPNEA",
+        "HYPERCAPNIA",
+        "HYPOCAPNIA"
+      ],
+      "type": "string"
+    },
+    "severity": {
+      "description": "Alert severity level",
+      "enum": [
+        "CRITICAL",
+        "HIGH",
+        "MEDIUM"
+      ],
+      "type": "string"
+    },
+    "location": {
+      "description": "Patient location",
+      "properties": {
+        "unit": {
+          "type": "string"
+        },
+        "room": {
+          "type": "string"
+        },
+        "bed": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "unit",
+        "room",
+        "bed"
+      ],
+      "type": "object"
+    },
+    "vitals": {
+      "description": "Current vital signs that triggered the alert",
+      "properties": {
+        "heartRate": {
+          "properties": {
+            "value": {
+              "type": "number"
+            },
+            "unit": {
+              "type": "string"
+            },
+            "status": {
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
+        "oxygenSaturation": {
+          "properties": {
+            "value": {
+              "type": "number"
+            },
+            "unit": {
+              "type": "string"
+            },
+            "status": {
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
+        "bloodPressure": {
+          "properties": {
+            "systolic": {
+              "type": "number"
+            },
+            "diastolic": {
+              "type": "number"
+            },
+            "unit": {
+              "type": "string"
+            },
+            "status": {
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
+        "temperature": {
+          "properties": {
+            "value": {
+              "type": "number"
+            },
+            "unit": {
+              "type": "string"
+            },
+            "status": {
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
+        "respiratoryRate": {
+          "properties": {
+            "value": {
+              "type": "number"
+            },
+            "unit": {
+              "type": "string"
+            },
+            "status": {
+              "type": "string"
+            }
+          },
+          "type": "object"
+        }
+      },
+      "type": "object"
+    },
+    "thresholds": {
+      "description": "Thresholds that were violated",
+      "properties": {
+        "parameter": {
+          "type": "string"
+        },
+        "currentValue": {
+          "type": "number"
+        },
+        "thresholdValue": {
+          "type": "number"
+        },
+        "direction": {
+          "enum": [
+            "above",
+            "below"
+          ],
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "deviceId": {
+      "description": "Monitoring device identifier",
+      "type": "string"
+    },
+    "alertMessage": {
+      "description": "Human-readable alert message",
+      "type": "string"
+    },
+    "requiresImmediate": {
+      "description": "Flag indicating if immediate medical attention is required",
+      "type": "boolean"
+    },
+    "metadata": {
+      "description": "Additional metadata",
+      "properties": {
+        "dataQuality": {
+          "type": "string"
+        },
+        "signalStrength": {
+          "type": "number"
+        },
+        "consecutiveAnomalies": {
+          "description": "Number of consecutive anomalous readings",
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    }
+  },
+  "required": [
+    "alertId",
+    "patientId",
+    "timestamp",
+    "alertType",
+    "severity",
+    "location",
+    "vitals",
+    "alertMessage"
+  ],
+  "title": "ICU Vitals Alert Schema",
+  "type": "object"
+}

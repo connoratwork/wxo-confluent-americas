@@ -1,0 +1,61 @@
+{
+  "name": "query_patient_demographics",
+  "description": "Retrieve patient demographic information including name, age, gender, primary physician, and emergency contacts from watsonx.data",
+  "type": "sql_query",
+  "connection": {
+    "type": "watsonx.data",
+    "catalog": "iceberg_data",
+    "schema": "healthcare"
+  },
+  "parameters": [
+    {
+      "name": "patient_id",
+      "type": "string",
+      "description": "Internal patient identifier",
+      "required": true
+    }
+  ],
+  "query": "SELECT \n  p.patient_id,\n  p.mrn,\n  p.first_name,\n  p.last_name,\n  p.date_of_birth,\n  YEAR(CURRENT_DATE) - YEAR(p.date_of_birth) AS age,\n  p.gender,\n  p.primary_physician_id,\n  p.primary_physician_name,\n  p.emergency_contact_name,\n  p.emergency_contact_phone,\n  p.emergency_contact_relationship,\n  p.address,\n  p.city,\n  p.state,\n  p.zip_code,\n  p.phone,\n  p.email\nFROM iceberg_data.healthcare.patient_demographics p\nWHERE p.patient_id = :patient_id",
+  "output_format": {
+    "type": "object",
+    "properties": {
+      "patient_id": "string",
+      "mrn": "string",
+      "name": "string (first_name + last_name)",
+      "age": "integer",
+      "gender": "string",
+      "primaryPhysician": "string",
+      "emergencyContact": {
+        "name": "string",
+        "phone": "string",
+        "relationship": "string"
+      },
+      "contactInfo": {
+        "address": "string",
+        "phone": "string",
+        "email": "string"
+      }
+    }
+  },
+  "usage_notes": [
+    "Use this tool first to get basic patient information",
+    "The age is calculated from date_of_birth",
+    "Emergency contact information is critical for STAT notifications",
+    "Primary physician should be notified for all CRITICAL alerts"
+  ],
+  "example_input": {
+    "patient_id": "PAT-001"
+  },
+  "example_output": {
+    "patient_id": "PAT-001",
+    "mrn": "MRN123456",
+    "first_name": "John",
+    "last_name": "Doe",
+    "age": 67,
+    "gender": "M",
+    "primary_physician_name": "Dr. Michael Chen",
+    "emergency_contact_name": "Jane Doe",
+    "emergency_contact_phone": "+1-555-0123",
+    "emergency_contact_relationship": "Spouse"
+  }
+}

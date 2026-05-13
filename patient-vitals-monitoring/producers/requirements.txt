@@ -1,0 +1,15 @@
+# Confluent Kafka Python Client
+confluent-kafka[avro,json,protobuf]==2.3.0
+
+# Schema Registry support
+fastavro==1.9.4
+
+# Data generation and utilities
+faker==22.0.0
+python-dotenv==1.0.1
+
+# JSON schema validation
+jsonschema==4.21.1
+
+# Logging and monitoring
+colorlog==6.8.2

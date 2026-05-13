@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>notification-rules</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+  <link rel="stylesheet" href="<(echo body{font-family:Arial,sans-serif;max-width:800px;margin:40px auto;line-height:1.6;font-size:11pt;} h1{color:#2c3e50;border-bottom:2px solid #3498db;} h2{color:#34495e;border-bottom:1px solid #bdc3c7;} code{background:#f4f4f4;padding:2px 5px;border-radius:3px;} pre{background:#f4f4f4;padding:10px;border-radius:5px;border-left:3px solid #3498db;})" />
+</head>
+<body>
+<h1 id="care-team-notification-rules">Care Team Notification Rules</h1>
+<h2 id="overview">Overview</h2>
+<p>This document defines the rules for notifying care team members based
+on alert type, severity, and patient context. These rules ensure
+appropriate escalation and timely response to critical patient
+conditions.</p>
+<hr />
+<h2 id="notification-priority-levels">Notification Priority Levels</h2>
+<h3 id="stat-immediate">STAT (Immediate)</h3>
+<ul>
+<li><strong>Response Time</strong>: &lt; 5 minutes</li>
+<li><strong>Channels</strong>: Pager + SMS</li>
+<li><strong>Acknowledgment</strong>: Required within 2 minutes</li>
+<li><strong>Escalation</strong>: If no response, escalate to
+supervisor</li>
+</ul>
+<h3 id="urgent">URGENT</h3>
+<ul>
+<li><strong>Response Time</strong>: &lt; 15 minutes</li>
+<li><strong>Channels</strong>: Pager or SMS</li>
+<li><strong>Acknowledgment</strong>: Required within 5 minutes</li>
+<li><strong>Escalation</strong>: If no response, escalate to charge
+nurse</li>
+</ul>
+<h3 id="routine">ROUTINE</h3>
+<ul>
+<li><strong>Response Time</strong>: &lt; 30 minutes</li>
+<li><strong>Channels</strong>: EHR alert + Email</li>
+<li><strong>Acknowledgment</strong>: Not required</li>
+<li><strong>Escalation</strong>: None</li>
+</ul>
+<hr />
+<h2 id="role-based-notification-matrix">Role-Based Notification
+Matrix</h2>
+<h3 id="attending-physician">Attending Physician</h3>
+<p><strong>Notify for</strong>: - All CRITICAL alerts (STAT) - HIGH
+alerts requiring medical decision (URGENT) - Significant changes in
+patient status - New diagnoses or complications</p>
+<p><strong>Do NOT notify for</strong>: - MEDIUM alerts (unless trending
+worse) - Expected post-operative changes - Routine monitoring alerts</p>
+<h3 id="bedside-nurse">Bedside Nurse</h3>
+<p><strong>Notify for</strong>: - All alerts (STAT, URGENT, ROUTINE) -
+First responder for all patient changes - Responsible for initial
+assessment and intervention</p>
+<h3 id="charge-nurse">Charge Nurse</h3>
+<p><strong>Notify for</strong>: - CRITICAL alerts (STAT) - concurrent
+with physician - Multiple simultaneous alerts on unit - Escalation if
+bedside nurse unavailable - Resource allocation needs</p>
+<h3 id="specialist-consultants">Specialist Consultants</h3>
+<h4 id="cardiologist">Cardiologist</h4>
+<p><strong>Notify for</strong>: - Cardiac arrhythmias (AFib, VT, SVT) -
+Acute MI or ischemia - Heart failure exacerbation - Hypertensive crisis
+with cardiac involvement</p>
+<h4 id="pulmonologistrespiratory-therapist">Pulmonologist/Respiratory
+Therapist</h4>
+<p><strong>Notify for</strong>: - Severe hypoxemia (SpO2 &lt; 85%) -
+Respiratory failure requiring intubation - Ventilator management issues
+- ARDS or severe pneumonia</p>
+<h4 id="nephrologist">Nephrologist</h4>
+<p><strong>Notify for</strong>: - Acute kidney injury with oliguria -
+Severe electrolyte abnormalities - Dialysis-related issues</p>
+<h4 id="pharmacist">Pharmacist</h4>
+<p><strong>Notify for</strong>: - Medication-related alerts - Drug
+interactions - Dose adjustments needed - Antibiotic stewardship</p>
+<hr />
+<h2 id="alert-type-specific-notifications">Alert Type-Specific
+Notifications</h2>
+<h3 id="tachycardia-hr-120-bpm">TACHYCARDIA (HR &gt; 120 bpm)</h3>
+<h4 id="critical-hr-140-or-symptomatic">CRITICAL (HR &gt; 140 or
+symptomatic)</h4>
+<p><strong>Primary</strong>: Attending Physician (STAT)<br />
+<strong>Secondary</strong>: Bedside Nurse (STAT)<br />
+<strong>Tertiary</strong>: Charge Nurse (STAT)<br />
+<strong>Specialist</strong>: Cardiologist (URGENT) if arrhythmia
+suspected</p>
+<p><strong>Message Template</strong>:</p>
+<pre><code>STAT: Patient [Name] ([MRN]) [Location]
+CRITICAL TACHYCARDIA: HR [value] bpm
+Baseline: [baseline] bpm ([deviation]% above)
+Rhythm: [rhythm if known]
+BP: [value] | SpO2: [value]
+History: [relevant diagnoses]
+Action Required: Immediate assessment and ECG</code></pre>
+<h4 id="high-hr-120-140">HIGH (HR 120-140)</h4>
+<p><strong>Primary</strong>: Bedside Nurse (URGENT)<br />
+<strong>Secondary</strong>: Attending Physician (URGENT)</p>
+<h3 id="bradycardia-hr-40-bpm">BRADYCARDIA (HR &lt; 40 bpm)</h3>
+<h4 id="critical">CRITICAL</h4>
+<p><strong>Primary</strong>: Attending Physician (STAT)<br />
+<strong>Secondary</strong>: Bedside Nurse (STAT)<br />
+<strong>Tertiary</strong>: Charge Nurse (STAT)<br />
+<strong>Specialist</strong>: Cardiologist (URGENT)</p>
+<p><strong>Message Template</strong>:</p>
+<pre><code>STAT: Patient [Name] ([MRN]) [Location]
+CRITICAL BRADYCARDIA: HR [value] bpm
+Baseline: [baseline] bpm
+Symptomatic: [Yes/No]
+BP: [value] | Mental Status: [status]
+Medications: [beta-blockers, CCB, etc.]
+Action Required: Immediate assessment, ECG, consider atropine/pacing</code></pre>
+<h3 id="hypoxemia-spo2-90">HYPOXEMIA (SpO2 &lt; 90%)</h3>
+<h4 id="critical-spo2-85">CRITICAL (SpO2 &lt; 85%)</h4>
+<p><strong>Primary</strong>: Attending Physician (STAT)<br />
+<strong>Secondary</strong>: Bedside Nurse (STAT)<br />
+<strong>Tertiary</strong>: Respiratory Therapist (STAT)<br />
+<strong>Specialist</strong>: Pulmonologist (URGENT)</p>
+<p><strong>Message Template</strong>:</p>
+<pre><code>STAT: Patient [Name] ([MRN]) [Location]
+CRITICAL HYPOXEMIA: SpO2 [value]% on [FiO2]%
+Baseline: [baseline]%
+RR: [value] | Work of breathing: [assessment]
+Lung sounds: [findings]
+Diagnosis: [pneumonia, ARDS, etc.]
+Action Required: Increase O2, assess airway, prepare for intubation</code></pre>
+<h4 id="high-spo2-85-90">HIGH (SpO2 85-90%)</h4>
+<p><strong>Primary</strong>: Bedside Nurse (URGENT)<br />
+<strong>Secondary</strong>: Respiratory Therapist (URGENT)<br />
+<strong>Tertiary</strong>: Attending Physician (URGENT)</p>
+<h3 id="hypertensive-crisis-sbp-180-mmhg">HYPERTENSIVE CRISIS (SBP &gt;
+180 mmHg)</h3>
+<h4 id="critical-with-symptoms-or-sbp-200">CRITICAL (with symptoms or
+SBP &gt; 200)</h4>
+<p><strong>Primary</strong>: Attending Physician (STAT)<br />
+<strong>Secondary</strong>: Bedside Nurse (STAT)<br />
+<strong>Specialist</strong>: Cardiologist (URGENT) if chest pain/MI
+suspected</p>
+<p><strong>Message Template</strong>:</p>
+<pre><code>STAT: Patient [Name] ([MRN]) [Location]
+HYPERTENSIVE CRISIS: BP [systolic]/[diastolic] mmHg
+Baseline: [baseline] mmHg
+Symptoms: [headache, vision changes, chest pain, etc.]
+End-organ damage: [Yes/No - specify]
+Medications: [current antihypertensives]
+Action Required: IV antihypertensive, assess for end-organ damage</code></pre>
+<h3 id="hypotension-sbp-90-or-map-65-mmhg">HYPOTENSION (SBP &lt; 90 or
+MAP &lt; 65 mmHg)</h3>
+<h4 id="critical-1">CRITICAL</h4>
+<p><strong>Primary</strong>: Attending Physician (STAT)<br />
+<strong>Secondary</strong>: Bedside Nurse (STAT)<br />
+<strong>Tertiary</strong>: Charge Nurse (STAT)</p>
+<p><strong>Message Template</strong>:</p>
+<pre><code>STAT: Patient [Name] ([MRN]) [Location]
+CRITICAL HYPOTENSION: BP [systolic]/[diastolic] mmHg (MAP [value])
+Baseline: [baseline] mmHg
+Perfusion: [skin, urine output, mental status]
+Suspected cause: [hypovolemia, sepsis, cardiogenic]
+Lactate: [value] | Recent fluids: [volume]
+Action Required: Fluid resuscitation, assess for shock, consider vasopressors</code></pre>
+<h3 id="fever-temp-39c">FEVER (Temp &gt; 39°C)</h3>
+<h4 id="high">HIGH</h4>
+<p><strong>Primary</strong>: Bedside Nurse (URGENT)<br />
+<strong>Secondary</strong>: Attending Physician (URGENT)<br />
+<strong>Specialist</strong>: Infectious Disease (ROUTINE) if
+persistent</p>
+<p><strong>Message Template</strong>:</p>
+<pre><code>URGENT: Patient [Name] ([MRN]) [Location]
+HIGH FEVER: Temperature [value]°C
+Baseline: [baseline]°C
+Suspected source: [respiratory, urinary, surgical site, etc.]
+WBC: [value] | Recent antibiotics: [list]
+Cultures: [pending/obtained]
+Action Required: Antipyretics, obtain cultures, consider antibiotics</code></pre>
+<hr />
+<h2 id="multi-alert-scenarios">Multi-Alert Scenarios</h2>
+<h3 id="two-or-more-simultaneous-critical-alerts">Two or More
+Simultaneous CRITICAL Alerts</h3>
+<p><strong>Additional Notifications</strong>: - Medical Director (STAT)
+- Rapid Response Team (STAT) - ICU Fellow (if available) (STAT)</p>
+<p><strong>Message Template</strong>:</p>
+<pre><code>STAT - MULTIPLE CRITICAL ALERTS
+Patient [Name] ([MRN]) [Location]
+Alerts:
+1. [Alert type]: [details]
+2. [Alert type]: [details]
+Baseline comparison: [summary]
+Trend: [deteriorating/stable]
+Action Required: Immediate comprehensive assessment, consider code team standby</code></pre>
+<h3 id="trending-deterioration-3-alerts-in-1-hour">Trending
+Deterioration (3+ alerts in 1 hour)</h3>
+<p><strong>Additional Notifications</strong>: - Charge Nurse (URGENT) -
+Attending Physician (URGENT) if not already notified - Consider Rapid
+Response Team activation</p>
+<hr />
+<h2 id="time-based-notification-rules">Time-Based Notification
+Rules</h2>
+<h3 id="night-shift-11-pm---7-am">Night Shift (11 PM - 7 AM)</h3>
+<ul>
+<li><strong>CRITICAL alerts</strong>: Notify attending immediately (no
+delay)</li>
+<li><strong>HIGH alerts</strong>: Notify on-call physician</li>
+<li><strong>ROUTINE alerts</strong>: Queue for morning rounds unless
+urgent</li>
+</ul>
+<h3 id="weekendsholidays">Weekends/Holidays</h3>
+<ul>
+<li><strong>CRITICAL alerts</strong>: Notify on-call attending
+(STAT)</li>
+<li><strong>HIGH alerts</strong>: Notify on-call physician (URGENT)</li>
+<li>Ensure backup coverage identified</li>
+</ul>
+<h3 id="during-procedures">During Procedures</h3>
+<ul>
+<li><strong>CRITICAL alerts</strong>: Interrupt procedure if
+patient-related</li>
+<li><strong>HIGH alerts</strong>: Notify charge nurse to assess
+urgency</li>
+<li><strong>ROUTINE alerts</strong>: Hold until procedure complete</li>
+</ul>
+<hr />
+<h2 id="escalation-pathways">Escalation Pathways</h2>
+<h3 id="level-1-initial-response-0-5-minutes">Level 1: Initial Response
+(0-5 minutes)</h3>
+<ul>
+<li>Bedside nurse assesses patient</li>
+<li>Implements standing orders if applicable</li>
+<li>Notifies physician per protocol</li>
+</ul>
+<h3 id="level-2-physician-response-5-15-minutes">Level 2: Physician
+Response (5-15 minutes)</h3>
+<ul>
+<li>Attending or on-call physician evaluates</li>
+<li>Orders interventions</li>
+<li>Determines need for specialist consultation</li>
+</ul>
+<h3 id="level-3-specialist-consultation-15-30-minutes">Level 3:
+Specialist Consultation (15-30 minutes)</h3>
+<ul>
+<li>Specialist evaluates if indicated</li>
+<li>Provides recommendations</li>
+<li>May assume care if appropriate</li>
+</ul>
+<h3 id="level-4-rapid-responsecode-team-if-deteriorating">Level 4: Rapid
+Response/Code Team (if deteriorating)</h3>
+<ul>
+<li>Activate if patient not responding to interventions</li>
+<li>Multidisciplinary team response</li>
+<li>Consider ICU transfer if not already in ICU</li>
+</ul>
+<hr />
+<h2 id="special-populations">Special Populations</h2>
+<h3 id="post-operative-patients-24-hours">Post-Operative Patients (&lt;
+24 hours)</h3>
+<p><strong>Additional Notifications</strong>: - Surgical team (URGENT
+for any CRITICAL alert) - Anesthesia (URGENT for respiratory/cardiac
+alerts)</p>
+<h3 id="transplant-patients">Transplant Patients</h3>
+<p><strong>Additional Notifications</strong>: - Transplant coordinator
+(URGENT) - Transplant surgeon (STAT for CRITICAL alerts)</p>
+<h3 id="oncology-patients">Oncology Patients</h3>
+<p><strong>Additional Notifications</strong>: - Oncologist (URGENT) -
+Consider neutropenic precautions</p>
+<h3 id="pregnant-patients">Pregnant Patients</h3>
+<p><strong>Additional Notifications</strong>: - OB/GYN on-call (STAT) -
+NICU team if delivery imminent</p>
+<hr />
+<h2 id="notification-channels">Notification Channels</h2>
+<h3 id="pager">Pager</h3>
+<ul>
+<li><strong>Use for</strong>: STAT and URGENT alerts</li>
+<li><strong>Format</strong>: Numeric code + callback number</li>
+<li><strong>Codes</strong>:
+<ul>
+<li>911: STAT - Life-threatening</li>
+<li>411: URGENT - Needs attention</li>
+<li>211: ROUTINE - FYI</li>
+</ul></li>
+</ul>
+<h3 id="smstext">SMS/Text</h3>
+<ul>
+<li><strong>Use for</strong>: STAT alerts (concurrent with pager)</li>
+<li><strong>Format</strong>: Brief message with patient ID and alert
+type</li>
+<li><strong>Character limit</strong>: 160 characters</li>
+</ul>
+<h3 id="ehr-alert">EHR Alert</h3>
+<ul>
+<li><strong>Use for</strong>: ROUTINE alerts, documentation</li>
+<li><strong>Format</strong>: Structured alert in patient chart</li>
+<li><strong>Persistence</strong>: Remains until acknowledged</li>
+</ul>
+<h3 id="phone-call">Phone Call</h3>
+<ul>
+<li><strong>Use for</strong>: STAT alerts if no pager response in 2
+minutes</li>
+<li><strong>Format</strong>: Direct conversation with details</li>
+<li><strong>Documentation</strong>: Log call in chart</li>
+</ul>
+<h3 id="email">Email</h3>
+<ul>
+<li><strong>Use for</strong>: ROUTINE alerts, summaries</li>
+<li><strong>Format</strong>: Detailed message with context</li>
+<li><strong>Timing</strong>: Not for time-sensitive alerts</li>
+</ul>
+<hr />
+<h2 id="acknowledgment-and-documentation">Acknowledgment and
+Documentation</h2>
+<h3 id="required-acknowledgments">Required Acknowledgments</h3>
+<ul>
+<li><strong>STAT alerts</strong>: Within 2 minutes</li>
+<li><strong>URGENT alerts</strong>: Within 5 minutes</li>
+<li><strong>ROUTINE alerts</strong>: Within 30 minutes</li>
+</ul>
+<h3 id="documentation-requirements">Documentation Requirements</h3>
+<ul>
+<li>Time alert generated</li>
+<li>Time notification sent</li>
+<li>Time acknowledgment received</li>
+<li>Actions taken</li>
+<li>Patient response to interventions</li>
+</ul>
+<h3 id="audit-trail">Audit Trail</h3>
+<ul>
+<li>All notifications logged in system</li>
+<li>Response times tracked</li>
+<li>Escalations documented</li>
+<li>Used for quality improvement</li>
+</ul>
+<hr />
+<h2 id="quality-metrics">Quality Metrics</h2>
+<h3 id="response-time-targets">Response Time Targets</h3>
+<ul>
+<li><strong>STAT</strong>: 95% acknowledged &lt; 2 minutes</li>
+<li><strong>URGENT</strong>: 95% acknowledged &lt; 5 minutes</li>
+<li><strong>ROUTINE</strong>: 90% acknowledged &lt; 30 minutes</li>
+</ul>
+<h3 id="alert-fatigue-prevention">Alert Fatigue Prevention</h3>
+<ul>
+<li>Suppress duplicate alerts within 15 minutes</li>
+<li>Bundle related alerts when appropriate</li>
+<li>Adjust thresholds based on patient baseline</li>
+<li>Regular review of alert appropriateness</li>
+</ul>
+<hr />
+<h2 id="contact-information-template">Contact Information Template</h2>
+<pre><code>PATIENT: [Name] ([MRN])
+LOCATION: [Unit]-[Room]-[Bed]
+
+PRIMARY TEAM:
+- Attending: [Name] - Pager: [####] - Cell: [###-###-####]
+- Resident: [Name] - Pager: [####]
+- Nurse: [Name] - Extension: [####]
+
+SPECIALISTS:
+- Cardiology: [Name] - Pager: [####]
+- Pulmonology: [Name] - Pager: [####]
+- [Other]: [Name] - Pager: [####]
+
+CHARGE NURSE: [Name] - Extension: [####]
+RAPID RESPONSE: Dial [####]
+CODE BLUE: Dial [####]</code></pre>
+<hr />
+<p><strong>Document Version</strong>: 1.0<br />
+<strong>Last Updated</strong>: 2026-04-30<br />
+<strong>Review Frequency</strong>: Quarterly<br />
+<strong>Compliance</strong>: HIPAA, Joint Commission Standards</p>
+</body>
+</html>

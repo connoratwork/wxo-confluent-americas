@@ -1,0 +1,239 @@
+{
+  "$id": "https://healthcare.example.com/schemas/vitals-alert-agent-input.json",
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Vitals Alert Agent Input Schema",
+  "description": "Input schema for watsonx Orchestrate agent processing ICU vitals alerts",
+  "type": "object",
+  "required": [
+    "alertId",
+    "patientId",
+    "mrn",
+    "timestamp",
+    "alertType",
+    "severity",
+    "location",
+    "vitals",
+    "alertMessage"
+  ],
+  "properties": {
+    "alertId": {
+      "type": "string",
+      "description": "Unique alert identifier",
+      "pattern": "^ALERT-[0-9]+-[A-Z0-9]+$"
+    },
+    "patientId": {
+      "type": "string",
+      "description": "Internal patient identifier"
+    },
+    "mrn": {
+      "type": "string",
+      "description": "Medical Record Number",
+      "pattern": "^[A-Z0-9]{6,12}$"
+    },
+    "encounterId": {
+      "type": "string",
+      "description": "Current encounter/admission identifier"
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO 8601 timestamp when alert was generated"
+    },
+    "alertType": {
+      "type": "string",
+      "enum": [
+        "TACHYCARDIA",
+        "BRADYCARDIA",
+        "HYPOXEMIA",
+        "HYPERTENSIVE_CRISIS",
+        "HYPOTENSION",
+        "HYPOTHERMIA",
+        "HYPERTHERMIA",
+        "TACHYPNEA",
+        "BRADYPNEA",
+        "HYPERCAPNIA",
+        "HYPOCAPNIA"
+      ],
+      "description": "Type of critical condition detected"
+    },
+    "severity": {
+      "type": "string",
+      "enum": ["CRITICAL", "HIGH", "MEDIUM"],
+      "description": "Alert severity level"
+    },
+    "location": {
+      "type": "object",
+      "required": ["unit", "room", "bed"],
+      "properties": {
+        "unit": {
+          "type": "string",
+          "description": "Hospital unit (e.g., ICU-A)"
+        },
+        "room": {
+          "type": "string",
+          "description": "Room number"
+        },
+        "bed": {
+          "type": "string",
+          "description": "Bed identifier"
+        }
+      }
+    },
+    "vitals": {
+      "type": "object",
+      "description": "Current vital signs that triggered the alert",
+      "properties": {
+        "heartRate": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 300
+            },
+            "unit": {
+              "type": "string",
+              "default": "bpm"
+            },
+            "status": {
+              "type": "string",
+              "enum": ["normal", "low", "high", "critical"]
+            }
+          }
+        },
+        "oxygenSaturation": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "unit": {
+              "type": "string",
+              "default": "%"
+            },
+            "status": {
+              "type": "string",
+              "enum": ["normal", "low", "critical"]
+            }
+          }
+        },
+        "bloodPressure": {
+          "type": "object",
+          "properties": {
+            "systolic": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 300
+            },
+            "diastolic": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 200
+            },
+            "unit": {
+              "type": "string",
+              "default": "mmHg"
+            },
+            "status": {
+              "type": "string",
+              "enum": ["normal", "low", "high", "critical"]
+            }
+          }
+        },
+        "temperature": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "number",
+              "minimum": 20,
+              "maximum": 45
+            },
+            "unit": {
+              "type": "string",
+              "enum": ["C", "F"]
+            },
+            "status": {
+              "type": "string",
+              "enum": ["normal", "low", "high", "critical"]
+            }
+          }
+        },
+        "respiratoryRate": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 60
+            },
+            "unit": {
+              "type": "string",
+              "default": "breaths/min"
+            },
+            "status": {
+              "type": "string",
+              "enum": ["normal", "low", "high", "critical"]
+            }
+          }
+        }
+      }
+    },
+    "thresholds": {
+      "type": "object",
+      "description": "Thresholds that were violated",
+      "properties": {
+        "parameter": {
+          "type": "string",
+          "description": "Vital sign parameter that violated threshold"
+        },
+        "currentValue": {
+          "type": "number",
+          "description": "Current measured value"
+        },
+        "thresholdValue": {
+          "type": "number",
+          "description": "Threshold value that was violated"
+        },
+        "direction": {
+          "type": "string",
+          "enum": ["above", "below"],
+          "description": "Direction of threshold violation"
+        }
+      }
+    },
+    "deviceId": {
+      "type": "string",
+      "description": "Monitoring device identifier"
+    },
+    "alertMessage": {
+      "type": "string",
+      "description": "Human-readable alert message"
+    },
+    "requiresImmediate": {
+      "type": "boolean",
+      "description": "Flag indicating if immediate medical attention is required"
+    },
+    "metadata": {
+      "type": "object",
+      "description": "Additional metadata",
+      "properties": {
+        "dataQuality": {
+          "type": "string",
+          "enum": ["excellent", "good", "fair", "poor"]
+        },
+        "signalStrength": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "consecutiveAnomalies": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Number of consecutive anomalous readings"
+        }
+      }
+    }
+  }
+}

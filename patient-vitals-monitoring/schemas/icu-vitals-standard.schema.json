@@ -1,0 +1,184 @@
+{
+  "$id": "https://healthcare.example.com/schemas/icu-vitals-standard.json",
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "description": "Standard frequency vitals for topic: icu.vitals.standard (15-60 second intervals)",
+  "properties": {
+    "deviceId": {
+      "description": "Unique identifier of the monitoring device",
+      "type": "string"
+    },
+    "encounterId": {
+      "description": "Unique encounter/admission identifier",
+      "type": "string"
+    },
+    "location": {
+      "properties": {
+        "bed": {
+          "type": "string"
+        },
+        "room": {
+          "type": "string"
+        },
+        "unit": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "metadata": {
+      "properties": {
+        "batteryLevel": {
+          "maximum": 100,
+          "minimum": 0,
+          "type": "number"
+        },
+        "dataQuality": {
+          "enum": [
+            "good",
+            "fair",
+            "poor",
+            "artifact"
+          ],
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "patientId": {
+      "description": "Unique patient identifier (MRN)",
+      "pattern": "^[A-Z0-9]{6,12}$",
+      "type": "string"
+    },
+    "standardVitals": {
+      "description": "Standard frequency vital signs",
+      "properties": {
+        "endTidalCO2": {
+          "properties": {
+            "status": {
+              "enum": [
+                "normal",
+                "low",
+                "high",
+                "critical"
+              ],
+              "type": "string"
+            },
+            "unit": {
+              "default": "mmHg",
+              "enum": [
+                "mmHg",
+                "kPa"
+              ],
+              "type": "string"
+            },
+            "value": {
+              "maximum": 100,
+              "minimum": 0,
+              "type": "number"
+            }
+          },
+          "required": [
+            "value",
+            "unit"
+          ],
+          "type": "object"
+        },
+        "respiratoryRate": {
+          "properties": {
+            "status": {
+              "enum": [
+                "normal",
+                "low",
+                "high",
+                "critical"
+              ],
+              "type": "string"
+            },
+            "unit": {
+              "default": "breaths/min",
+              "enum": [
+                "breaths/min"
+              ],
+              "type": "string"
+            },
+            "value": {
+              "maximum": 100,
+              "minimum": 0,
+              "type": "number"
+            },
+            "ventilationMode": {
+              "enum": [
+                "spontaneous",
+                "assisted",
+                "controlled",
+                "CPAP",
+                "BiPAP"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "value",
+            "unit"
+          ],
+          "type": "object"
+        },
+        "temperature": {
+          "properties": {
+            "site": {
+              "enum": [
+                "oral",
+                "rectal",
+                "axillary",
+                "tympanic",
+                "temporal",
+                "core"
+              ],
+              "type": "string"
+            },
+            "status": {
+              "enum": [
+                "normal",
+                "low",
+                "high",
+                "critical"
+              ],
+              "type": "string"
+            },
+            "unit": {
+              "enum": [
+                "C",
+                "F"
+              ],
+              "type": "string"
+            },
+            "value": {
+              "maximum": 45,
+              "minimum": 25,
+              "type": "number"
+            }
+          },
+          "required": [
+            "value",
+            "unit"
+          ],
+          "type": "object"
+        }
+      },
+      "type": "object"
+    },
+    "timestamp": {
+      "description": "ISO 8601 timestamp of the measurement",
+      "format": "date-time",
+      "type": "string"
+    }
+  },
+  "required": [
+    "patientId",
+    "timestamp",
+    "deviceId",
+    "standardVitals"
+  ],
+  "title": "ICU Standard Vitals Schema",
+  "type": "object"
+}

@@ -1,0 +1,186 @@
+{
+  "name": "query_active_medications",
+  "description": "Retrieve current active medications that may affect vital signs. Critical for understanding medication-related causes of abnormal vitals (e.g., beta-blockers causing bradycardia, vasopressors causing tachycardia).",
+  "type": "sql_query",
+  "connection": {
+    "type": "watsonx.data",
+    "catalog": "iceberg_data",
+    "schema": "healthcare"
+  },
+  "parameters": [
+    {
+      "name": "patient_id",
+      "type": "string",
+      "description": "Internal patient identifier",
+      "required": true
+    },
+    {
+      "name": "include_recently_discontinued",
+      "type": "boolean",
+      "description": "Include medications discontinued in last 48 hours",
+      "required": false,
+      "default": false
+    }
+  ],
+  "query": "SELECT \n  m.medication_id,\n  m.patient_id,\n  m.medication_name,\n  m.generic_name,\n  m.medication_class,\n  m.dosage,\n  m.route,\n  m.frequency,\n  m.start_date,\n  m.end_date,\n  m.status,\n  m.indication,\n  m.prescribing_physician,\n  m.pharmacy_notes,\n  CASE \n    WHEN m.medication_class IN ('BETA_BLOCKER', 'CALCIUM_CHANNEL_BLOCKER', 'ANTIARRHYTHMIC') THEN 'AFFECTS_HEART_RATE'\n    WHEN m.medication_class IN ('VASOPRESSOR', 'INOTROPE') THEN 'AFFECTS_BLOOD_PRESSURE'\n    WHEN m.medication_class IN ('OPIOID', 'SEDATIVE', 'BENZODIAZEPINE') THEN 'AFFECTS_RESPIRATORY_RATE'\n    WHEN m.medication_class IN ('ANTIPYRETIC', 'NSAID') THEN 'AFFECTS_TEMPERATURE'\n    ELSE 'OTHER'\n  END as vital_sign_impact,\n  DATEDIFF(CURRENT_TIMESTAMP, m.start_date) as days_on_medication\nFROM iceberg_data.healthcare.medications m\nWHERE m.patient_id = :patient_id\n  AND (\n    m.status = 'ACTIVE'\n    OR (:include_recently_discontinued = true \n        AND m.status = 'DISCONTINUED' \n        AND m.end_date >= CURRENT_TIMESTAMP - INTERVAL 48 HOUR)\n  )\nORDER BY \n  CASE \n    WHEN vital_sign_impact != 'OTHER' THEN 0 \n    ELSE 1 \n  END,\n  m.start_date DESC",
+  "output_format": {
+    "type": "array",
+    "description": "List of active medications, prioritized by vital sign impact",
+    "items": {
+      "type": "object",
+      "properties": {
+        "medication_id": "string",
+        "medication_name": "string (brand name)",
+        "generic_name": "string",
+        "medication_class": "string",
+        "dosage": "string",
+        "route": "string (PO, IV, IM, etc.)",
+        "frequency": "string",
+        "start_date": "date-time",
+        "end_date": "date-time or null",
+        "status": "string (ACTIVE, DISCONTINUED, HELD)",
+        "indication": "string",
+        "prescribing_physician": "string",
+        "vital_sign_impact": "string",
+        "days_on_medication": "integer"
+      }
+    }
+  },
+  "usage_notes": [
+    "Medications are prioritized by their impact on vital signs",
+    "Beta-blockers can mask tachycardia and cause bradycardia",
+    "Vasopressors/inotropes are titrated to maintain BP and may cause tachycardia",
+    "Opioids/sedatives can cause respiratory depression",
+    "Recently discontinued medications may still have residual effects",
+    "Consider medication interactions and cumulative effects",
+    "Check if medication dosage is appropriate for current vitals"
+  ],
+  "clinical_interpretation": {
+    "medication_classes_affecting_vitals": {
+      "BETA_BLOCKER": {
+        "examples": ["Metoprolol", "Atenolol", "Carvedilol"],
+        "effects": "Decreases heart rate and blood pressure",
+        "alert_considerations": "May mask tachycardia response to stress/infection; bradycardia may be expected"
+      },
+      "CALCIUM_CHANNEL_BLOCKER": {
+        "examples": ["Diltiazem", "Verapamil", "Amlodipine"],
+        "effects": "Decreases heart rate (non-DHP) and blood pressure",
+        "alert_considerations": "Can cause bradycardia and hypotension"
+      },
+      "VASOPRESSOR": {
+        "examples": ["Norepinephrine", "Vasopressin", "Phenylephrine"],
+        "effects": "Increases blood pressure, may increase heart rate",
+        "alert_considerations": "Titrated to maintain MAP >65; tachycardia may be expected"
+      },
+      "INOTROPE": {
+        "examples": ["Dobutamine", "Milrinone", "Epinephrine"],
+        "effects": "Increases cardiac output and heart rate",
+        "alert_considerations": "Tachycardia is expected; monitor for arrhythmias"
+      },
+      "OPIOID": {
+        "examples": ["Fentanyl", "Morphine", "Hydromorphone"],
+        "effects": "Respiratory depression, decreased heart rate",
+        "alert_considerations": "Bradypnea and hypoxemia may indicate over-sedation"
+      },
+      "SEDATIVE": {
+        "examples": ["Propofol", "Dexmedetomidine", "Midazolam"],
+        "effects": "Respiratory depression, decreased blood pressure",
+        "alert_considerations": "Monitor for over-sedation and hemodynamic instability"
+      },
+      "ANTIPYRETIC": {
+        "examples": ["Acetaminophen", "Ibuprofen"],
+        "effects": "Reduces fever",
+        "alert_considerations": "May mask fever response to infection; consider timing of last dose"
+      },
+      "ANTIARRHYTHMIC": {
+        "examples": ["Amiodarone", "Digoxin"],
+        "effects": "Controls heart rhythm, may decrease heart rate",
+        "alert_considerations": "Bradycardia may be therapeutic effect"
+      }
+    },
+    "timing_considerations": [
+      "Recent medication changes (<48 hours) may not have reached steady state",
+      "PRN medications: check administration times",
+      "IV medications have immediate effects",
+      "Consider half-life for recently discontinued medications"
+    ]
+  },
+  "example_input": {
+    "patient_id": "PAT-001",
+    "include_recently_discontinued": false
+  },
+  "example_output": [
+    {
+      "medication_id": "MED-001",
+      "patient_id": "PAT-001",
+      "medication_name": "Metoprolol",
+      "generic_name": "Metoprolol Tartrate",
+      "medication_class": "BETA_BLOCKER",
+      "dosage": "25 mg",
+      "route": "PO",
+      "frequency": "BID",
+      "start_date": "2026-04-20T08:00:00Z",
+      "end_date": null,
+      "status": "ACTIVE",
+      "indication": "Atrial fibrillation rate control",
+      "prescribing_physician": "Dr. Michael Chen",
+      "pharmacy_notes": null,
+      "vital_sign_impact": "AFFECTS_HEART_RATE",
+      "days_on_medication": 10
+    },
+    {
+      "medication_id": "MED-002",
+      "patient_id": "PAT-001",
+      "medication_name": "Norepinephrine",
+      "generic_name": "Norepinephrine Bitartrate",
+      "medication_class": "VASOPRESSOR",
+      "dosage": "0.05 mcg/kg/min",
+      "route": "IV",
+      "frequency": "CONTINUOUS",
+      "start_date": "2026-04-28T14:30:00Z",
+      "end_date": null,
+      "status": "ACTIVE",
+      "indication": "Septic shock",
+      "prescribing_physician": "Dr. Michael Chen",
+      "pharmacy_notes": "Titrate to MAP >65 mmHg",
+      "vital_sign_impact": "AFFECTS_BLOOD_PRESSURE",
+      "days_on_medication": 2
+    },
+    {
+      "medication_id": "MED-003",
+      "patient_id": "PAT-001",
+      "medication_name": "Fentanyl",
+      "generic_name": "Fentanyl Citrate",
+      "medication_class": "OPIOID",
+      "dosage": "25 mcg/hr",
+      "route": "IV",
+      "frequency": "CONTINUOUS",
+      "start_date": "2026-04-25T10:00:00Z",
+      "end_date": null,
+      "status": "ACTIVE",
+      "indication": "Pain management",
+      "prescribing_physician": "Dr. Michael Chen",
+      "pharmacy_notes": "Monitor respiratory rate",
+      "vital_sign_impact": "AFFECTS_RESPIRATORY_RATE",
+      "days_on_medication": 5
+    },
+    {
+      "medication_id": "MED-004",
+      "patient_id": "PAT-001",
+      "medication_name": "Furosemide",
+      "generic_name": "Furosemide",
+      "medication_class": "LOOP_DIURETIC",
+      "dosage": "40 mg",
+      "route": "IV",
+      "frequency": "BID",
+      "start_date": "2026-04-25T08:30:00Z",
+      "end_date": null,
+      "status": "ACTIVE",
+      "indication": "Heart failure, fluid overload",
+      "prescribing_physician": "Dr. Michael Chen",
+      "pharmacy_notes": "Monitor electrolytes",
+      "vital_sign_impact": "OTHER",
+      "days_on_medication": 5
+    }
+  ]
+}

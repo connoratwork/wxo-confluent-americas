@@ -1,0 +1,232 @@
+{
+  "name": "query_diagnoses_history",
+  "description": "Get relevant diagnoses for clinical context. Includes current active diagnoses and significant historical conditions that may affect vital sign interpretation and treatment decisions.",
+  "type": "sql_query",
+  "connection": {
+    "type": "watsonx.data",
+    "catalog": "iceberg_data",
+    "schema": "healthcare"
+  },
+  "parameters": [
+    {
+      "name": "patient_id",
+      "type": "string",
+      "description": "Internal patient identifier",
+      "required": true
+    },
+    {
+      "name": "include_historical",
+      "type": "boolean",
+      "description": "Include resolved/historical diagnoses",
+      "required": false,
+      "default": true
+    }
+  ],
+  "query": "SELECT \n  d.diagnosis_id,\n  d.patient_id,\n  d.encounter_id,\n  d.diagnosis_code,\n  d.diagnosis_description,\n  d.diagnosis_type,\n  d.status,\n  d.onset_date,\n  d.resolved_date,\n  d.severity,\n  d.clinical_notes,\n  d.diagnosing_physician,\n  CASE \n    WHEN d.diagnosis_code LIKE 'I%' THEN 'CARDIOVASCULAR'\n    WHEN d.diagnosis_code LIKE 'J%' THEN 'RESPIRATORY'\n    WHEN d.diagnosis_code LIKE 'E%' THEN 'ENDOCRINE'\n    WHEN d.diagnosis_code LIKE 'N%' THEN 'RENAL'\n    WHEN d.diagnosis_code LIKE 'A%' OR d.diagnosis_code LIKE 'B%' THEN 'INFECTIOUS'\n    WHEN d.diagnosis_code LIKE 'C%' OR d.diagnosis_code LIKE 'D%' THEN 'NEOPLASM'\n    ELSE 'OTHER'\n  END as diagnosis_category,\n  CASE \n    WHEN d.resolved_date IS NULL THEN DATEDIFF(CURRENT_DATE, d.onset_date)\n    ELSE DATEDIFF(d.resolved_date, d.onset_date)\n  END as duration_days,\n  CASE \n    WHEN d.status = 'ACTIVE' THEN 0\n    WHEN d.status = 'CHRONIC' THEN 1\n    WHEN d.status = 'RESOLVED' THEN 2\n    ELSE 3\n  END as status_priority\nFROM iceberg_data.healthcare.diagnoses d\nWHERE d.patient_id = :patient_id\n  AND (\n    d.status IN ('ACTIVE', 'CHRONIC')\n    OR (:include_historical = true AND d.status = 'RESOLVED' AND d.resolved_date >= CURRENT_DATE - INTERVAL 90 DAY)\n  )\nORDER BY \n  status_priority,\n  d.onset_date DESC\nLIMIT 20",
+  "output_format": {
+    "type": "array",
+    "description": "List of diagnoses, active/chronic first, then recent historical",
+    "items": {
+      "type": "object",
+      "properties": {
+        "diagnosis_id": "string",
+        "encounter_id": "string",
+        "diagnosis_code": "string (ICD-10)",
+        "diagnosis_description": "string",
+        "diagnosis_type": "string (PRIMARY, SECONDARY, COMORBIDITY)",
+        "status": "string (ACTIVE, CHRONIC, RESOLVED, SUSPECTED)",
+        "onset_date": "date",
+        "resolved_date": "date or null",
+        "severity": "string (MILD, MODERATE, SEVERE, CRITICAL)",
+        "clinical_notes": "string",
+        "diagnosing_physician": "string",
+        "diagnosis_category": "string",
+        "duration_days": "integer"
+      }
+    }
+  },
+  "usage_notes": [
+    "Active and chronic diagnoses are listed first",
+    "Cardiovascular diagnoses are critical for heart rate/BP alerts",
+    "Respiratory diagnoses affect SpO2 and respiratory rate interpretation",
+    "Chronic conditions may have different 'normal' vital sign ranges",
+    "Recent infections may explain fever or tachycardia",
+    "Consider diagnosis interactions and complications"
+  ],
+  "clinical_interpretation": {
+    "diagnosis_categories": {
+      "CARDIOVASCULAR": {
+        "icd10_prefix": "I",
+        "examples": [
+          "I50.9 - Heart failure",
+          "I48.91 - Atrial fibrillation",
+          "I25.10 - Coronary artery disease",
+          "I10 - Essential hypertension"
+        ],
+        "vital_sign_implications": [
+          "Heart failure: May have lower baseline BP, higher HR",
+          "AFib: Irregular HR, may be on rate control medications",
+          "CAD: Tachycardia may indicate ischemia",
+          "Hypertension: Higher baseline BP expected"
+        ]
+      },
+      "RESPIRATORY": {
+        "icd10_prefix": "J",
+        "examples": [
+          "J44.1 - COPD with acute exacerbation",
+          "J18.9 - Pneumonia",
+          "J96.00 - Acute respiratory failure",
+          "J45.909 - Asthma"
+        ],
+        "vital_sign_implications": [
+          "COPD: Lower baseline SpO2 (88-92%), higher RR",
+          "Pneumonia: Fever, tachypnea, hypoxemia",
+          "Respiratory failure: May require mechanical ventilation",
+          "Asthma: Tachypnea during exacerbation"
+        ]
+      },
+      "INFECTIOUS": {
+        "icd10_prefix": "A, B",
+        "examples": [
+          "A41.9 - Sepsis",
+          "B96.20 - E. coli infection",
+          "A49.9 - Bacterial infection"
+        ],
+        "vital_sign_implications": [
+          "Sepsis: Fever/hypothermia, tachycardia, tachypnea, hypotension",
+          "Early sepsis: Tachycardia and fever",
+          "Late sepsis: Hypothermia and hypotension",
+          "Use qSOFA criteria for sepsis screening"
+        ]
+      },
+      "ENDOCRINE": {
+        "icd10_prefix": "E",
+        "examples": [
+          "E11.9 - Type 2 diabetes",
+          "E03.9 - Hypothyroidism",
+          "E05.90 - Hyperthyroidism"
+        ],
+        "vital_sign_implications": [
+          "Diabetes: May affect wound healing, infection risk",
+          "Hypothyroidism: Bradycardia, hypothermia",
+          "Hyperthyroidism: Tachycardia, hypertension, fever"
+        ]
+      },
+      "RENAL": {
+        "icd10_prefix": "N",
+        "examples": [
+          "N18.6 - End stage renal disease",
+          "N17.9 - Acute kidney injury"
+        ],
+        "vital_sign_implications": [
+          "ESRD: Fluid overload may cause hypertension",
+          "AKI: May affect medication clearance",
+          "Monitor fluid balance carefully"
+        ]
+      }
+    },
+    "diagnosis_status": {
+      "ACTIVE": "Currently being treated, requires immediate consideration",
+      "CHRONIC": "Long-term condition, affects baseline vitals",
+      "RESOLVED": "Previously treated, may have residual effects",
+      "SUSPECTED": "Under investigation, consider in differential"
+    },
+    "severity_levels": {
+      "CRITICAL": "Life-threatening, requires intensive monitoring",
+      "SEVERE": "Serious condition, close monitoring needed",
+      "MODERATE": "Significant but stable",
+      "MILD": "Minor condition, routine monitoring"
+    }
+  },
+  "example_input": {
+    "patient_id": "PAT-001",
+    "include_historical": true
+  },
+  "example_output": [
+    {
+      "diagnosis_id": "DX-001",
+      "patient_id": "PAT-001",
+      "encounter_id": "ENC-2026-04-25-001",
+      "diagnosis_code": "I50.9",
+      "diagnosis_description": "Heart failure, unspecified",
+      "diagnosis_type": "PRIMARY",
+      "status": "ACTIVE",
+      "onset_date": "2026-04-25",
+      "resolved_date": null,
+      "severity": "SEVERE",
+      "clinical_notes": "Acute decompensated heart failure with reduced ejection fraction (HFrEF)",
+      "diagnosing_physician": "Dr. Michael Chen",
+      "diagnosis_category": "CARDIOVASCULAR",
+      "duration_days": 5,
+      "status_priority": 0
+    },
+    {
+      "diagnosis_id": "DX-002",
+      "patient_id": "PAT-001",
+      "encounter_id": "ENC-2026-04-25-001",
+      "diagnosis_code": "A41.9",
+      "diagnosis_description": "Sepsis, unspecified organism",
+      "diagnosis_type": "SECONDARY",
+      "status": "ACTIVE",
+      "onset_date": "2026-04-28",
+      "resolved_date": null,
+      "severity": "CRITICAL",
+      "clinical_notes": "Septic shock requiring vasopressor support",
+      "diagnosing_physician": "Dr. Michael Chen",
+      "diagnosis_category": "INFECTIOUS",
+      "duration_days": 2,
+      "status_priority": 0
+    },
+    {
+      "diagnosis_id": "DX-003",
+      "patient_id": "PAT-001",
+      "encounter_id": "ENC-2026-04-10-001",
+      "diagnosis_code": "I48.91",
+      "diagnosis_description": "Atrial fibrillation, unspecified",
+      "diagnosis_type": "COMORBIDITY",
+      "status": "CHRONIC",
+      "onset_date": "2024-06-15",
+      "resolved_date": null,
+      "severity": "MODERATE",
+      "clinical_notes": "Paroxysmal atrial fibrillation, on rate control with metoprolol",
+      "diagnosing_physician": "Dr. Sarah Johnson",
+      "diagnosis_category": "CARDIOVASCULAR",
+      "duration_days": 684,
+      "status_priority": 1
+    },
+    {
+      "diagnosis_id": "DX-004",
+      "patient_id": "PAT-001",
+      "encounter_id": null,
+      "diagnosis_code": "E11.9",
+      "diagnosis_description": "Type 2 diabetes mellitus without complications",
+      "diagnosis_type": "COMORBIDITY",
+      "status": "CHRONIC",
+      "onset_date": "2020-03-10",
+      "resolved_date": null,
+      "severity": "MODERATE",
+      "clinical_notes": "Well-controlled on metformin",
+      "diagnosing_physician": "Dr. Robert Williams",
+      "diagnosis_category": "ENDOCRINE",
+      "duration_days": 2242,
+      "status_priority": 1
+    },
+    {
+      "diagnosis_id": "DX-005",
+      "patient_id": "PAT-001",
+      "encounter_id": "ENC-2026-04-10-001",
+      "diagnosis_code": "J18.9",
+      "diagnosis_description": "Pneumonia, unspecified organism",
+      "diagnosis_type": "SECONDARY",
+      "status": "RESOLVED",
+      "onset_date": "2026-04-10",
+      "resolved_date": "2026-04-15",
+      "severity": "MODERATE",
+      "clinical_notes": "Community-acquired pneumonia, treated with antibiotics",
+      "diagnosing_physician": "Dr. Michael Chen",
+      "diagnosis_category": "RESPIRATORY",
+      "duration_days": 5,
+      "status_priority": 2
+    }
+  ]
+}

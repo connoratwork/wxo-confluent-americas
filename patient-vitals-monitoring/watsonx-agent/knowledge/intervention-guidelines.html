@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>intervention-guidelines</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    .display.math{display: block; text-align: center; margin: 0.5rem auto;}
+  </style>
+  <link rel="stylesheet" href="<(echo body{font-family:Arial,sans-serif;max-width:800px;margin:40px auto;line-height:1.6;font-size:11pt;} h1{color:#2c3e50;border-bottom:2px solid #3498db;} h2{color:#34495e;border-bottom:1px solid #bdc3c7;} code{background:#f4f4f4;padding:2px 5px;border-radius:3px;} pre{background:#f4f4f4;padding:10px;border-radius:5px;border-left:3px solid #3498db;})" />
+</head>
+<body>
+<h1 id="medical-intervention-guidelines-for-icu-vitals-alerts">Medical
+Intervention Guidelines for ICU Vitals Alerts</h1>
+<h2 id="overview">Overview</h2>
+<p>This document provides evidence-based intervention guidelines for
+common ICU vitals alerts. These guidelines help the watsonx Orchestrate
+agent recommend appropriate clinical actions based on alert type and
+patient context.</p>
+<hr />
+<h2 id="tachycardia-heart-rate-120-bpm">TACHYCARDIA (Heart Rate &gt; 120
+bpm)</h2>
+<h3 id="immediate-assessment">Immediate Assessment</h3>
+<ol type="1">
+<li><strong>Check patient status</strong>: Conscious, responsive,
+symptomatic?</li>
+<li><strong>Obtain 12-lead ECG</strong>: Rule out arrhythmia (AFib, SVT,
+VT)</li>
+<li><strong>Assess hemodynamic stability</strong>: Blood pressure,
+perfusion</li>
+<li><strong>Review telemetry</strong>: Rhythm analysis</li>
+</ol>
+<h3 id="common-causes">Common Causes</h3>
+<ul>
+<li>Atrial fibrillation with rapid ventricular response</li>
+<li>Supraventricular tachycardia (SVT)</li>
+<li>Ventricular tachycardia</li>
+<li>Sinus tachycardia (pain, fever, hypovolemia, anxiety)</li>
+<li>Sepsis</li>
+<li>Pulmonary embolism</li>
+<li>Medication effect (vasopressors, bronchodilators)</li>
+</ul>
+<h3 id="interventions-by-cause">Interventions by Cause</h3>
+<h4 id="sinus-tachycardia">Sinus Tachycardia</h4>
+<ol type="1">
+<li>Identify and treat underlying cause</li>
+<li>Pain management if indicated</li>
+<li>Fluid resuscitation if hypovolemic</li>
+<li>Antipyretics for fever</li>
+<li>Anxiolytics if appropriate</li>
+</ol>
+<h4 id="atrial-fibrillation-with-rvr">Atrial Fibrillation with RVR</h4>
+<ol type="1">
+<li>Rate control: Beta-blocker or calcium channel blocker</li>
+<li>Consider anticoagulation (CHADS2-VASc score)</li>
+<li>Cardiology consult for rhythm control vs rate control</li>
+<li>Monitor for hemodynamic instability</li>
+</ol>
+<h4 id="svt">SVT</h4>
+<ol type="1">
+<li>Vagal maneuvers if stable</li>
+<li>Adenosine 6mg IV push (if no contraindications)</li>
+<li>Consider beta-blocker or calcium channel blocker</li>
+<li>Cardiology consult if recurrent</li>
+</ol>
+<h4 id="ventricular-tachycardia">Ventricular Tachycardia</h4>
+<ol type="1">
+<li><strong>If pulseless</strong>: Immediate defibrillation (ACLS
+protocol)</li>
+<li><strong>If stable</strong>: Amiodarone or lidocaine</li>
+<li>Cardiology consult STAT</li>
+<li>Correct electrolytes (K+, Mg2+)</li>
+</ol>
+<h3 id="medications-to-review">Medications to Review</h3>
+<ul>
+<li>Beta-blockers: Check compliance and dosing</li>
+<li>Vasopressors: Consider dose reduction if appropriate</li>
+<li>Stimulants: Discontinue if possible</li>
+</ul>
+<hr />
+<h2 id="bradycardia-heart-rate-40-bpm">BRADYCARDIA (Heart Rate &lt; 40
+bpm)</h2>
+<h3 id="immediate-assessment-1">Immediate Assessment</h3>
+<ol type="1">
+<li><strong>Check patient status</strong>: Symptomatic (dizziness,
+syncope, chest pain)?</li>
+<li><strong>Obtain 12-lead ECG</strong>: Identify heart block,
+rhythm</li>
+<li><strong>Assess hemodynamic stability</strong>: Blood pressure,
+perfusion</li>
+<li><strong>Review medications</strong>: Beta-blockers, calcium channel
+blockers, digoxin</li>
+</ol>
+<h3 id="common-causes-1">Common Causes</h3>
+<ul>
+<li>Sinus bradycardia</li>
+<li>First-degree AV block</li>
+<li>Second-degree AV block (Mobitz I or II)</li>
+<li>Third-degree (complete) heart block</li>
+<li>Medication effect</li>
+<li>Vagal response</li>
+<li>Hypothermia</li>
+<li>Increased intracranial pressure</li>
+</ul>
+<h3 id="interventions">Interventions</h3>
+<h4 id="symptomatic-bradycardia">Symptomatic Bradycardia</h4>
+<ol type="1">
+<li><strong>Atropine 0.5mg IV</strong> (may repeat up to 3mg total)</li>
+<li><strong>Transcutaneous pacing</strong> if atropine ineffective</li>
+<li><strong>Dopamine or epinephrine infusion</strong> if pacing
+unavailable</li>
+<li>Cardiology consult for transvenous pacing</li>
+</ol>
+<h4 id="asymptomatic-bradycardia">Asymptomatic Bradycardia</h4>
+<ol type="1">
+<li>Monitor closely</li>
+<li>Review and hold rate-lowering medications</li>
+<li>Correct reversible causes (hypothermia, electrolytes)</li>
+<li>Cardiology consult if high-degree AV block</li>
+</ol>
+<h3 id="medications-to-review-1">Medications to Review</h3>
+<ul>
+<li>Beta-blockers: Hold or reduce dose</li>
+<li>Calcium channel blockers: Hold or reduce dose</li>
+<li>Digoxin: Check level, hold if toxic</li>
+<li>Amiodarone: Consider dose adjustment</li>
+</ul>
+<hr />
+<h2 id="hypoxemia-spo2-90">HYPOXEMIA (SpO2 &lt; 90%)</h2>
+<h3 id="immediate-assessment-2">Immediate Assessment</h3>
+<ol type="1">
+<li><strong>Increase FiO2</strong>: Titrate to SpO2 &gt; 90%</li>
+<li><strong>Assess airway</strong>: Patent, protected?</li>
+<li><strong>Assess breathing</strong>: Rate, depth, work of
+breathing</li>
+<li><strong>Auscultate lungs</strong>: Wheezing, crackles, decreased
+sounds</li>
+<li><strong>Check ventilator settings</strong> (if mechanically
+ventilated)</li>
+</ol>
+<h3 id="common-causes-2">Common Causes</h3>
+<ul>
+<li>Pneumonia</li>
+<li>Pulmonary edema</li>
+<li>ARDS</li>
+<li>Pulmonary embolism</li>
+<li>Pneumothorax</li>
+<li>Atelectasis</li>
+<li>Mucus plugging</li>
+<li>Bronchospasm</li>
+</ul>
+<h3 id="interventions-1">Interventions</h3>
+<h4 id="immediate-actions">Immediate Actions</h4>
+<ol type="1">
+<li><p><strong>Increase oxygen delivery</strong></p>
+<ul>
+<li>Nasal cannula → Face mask → Non-rebreather</li>
+<li>Consider high-flow nasal cannula</li>
+<li>Prepare for intubation if worsening</li>
+</ul></li>
+<li><p><strong>Position patient</strong></p>
+<ul>
+<li>Elevate head of bed 30-45 degrees</li>
+<li>Consider prone positioning (if ARDS)</li>
+</ul></li>
+<li><p><strong>Suction airway</strong> if secretions present</p></li>
+<li><p><strong>Bronchodilators</strong> if wheezing (albuterol,
+ipratropium)</p></li>
+</ol>
+<h4 id="diagnostic-workup">Diagnostic Workup</h4>
+<ol type="1">
+<li><strong>Chest X-ray</strong>: Identify infiltrates, effusion,
+pneumothorax</li>
+<li><strong>ABG</strong>: Assess oxygenation and ventilation</li>
+<li><strong>Labs</strong>: CBC, BNP, troponin, D-dimer</li>
+<li><strong>CT chest</strong> if PE suspected</li>
+</ol>
+<h4 id="specific-treatments">Specific Treatments</h4>
+<ul>
+<li><strong>Pneumonia</strong>: Antibiotics, respiratory support</li>
+<li><strong>Pulmonary edema</strong>: Diuretics, vasodilators,
+CPAP/BiPAP</li>
+<li><strong>PE</strong>: Anticoagulation, consider thrombolytics</li>
+<li><strong>Pneumothorax</strong>: Chest tube placement</li>
+<li><strong>ARDS</strong>: Lung-protective ventilation, prone
+positioning</li>
+</ul>
+<h3 id="escalation-criteria">Escalation Criteria</h3>
+<ul>
+<li>SpO2 &lt; 88% despite 100% FiO2</li>
+<li>Increasing work of breathing</li>
+<li>Altered mental status</li>
+<li>Hemodynamic instability → <strong>Prepare for
+intubation</strong></li>
+</ul>
+<hr />
+<h2 id="hypertensive-crisis-systolic-bp-180-mmhg">HYPERTENSIVE CRISIS
+(Systolic BP &gt; 180 mmHg)</h2>
+<h3 id="immediate-assessment-3">Immediate Assessment</h3>
+<ol type="1">
+<li><strong>Verify reading</strong>: Repeat BP, check cuff size</li>
+<li><strong>Assess for end-organ damage</strong>:
+<ul>
+<li>Neurological: Headache, vision changes, altered mental status</li>
+<li>Cardiac: Chest pain, dyspnea, pulmonary edema</li>
+<li>Renal: Decreased urine output, elevated creatinine</li>
+</ul></li>
+<li><strong>Obtain ECG</strong>: Rule out MI</li>
+<li><strong>Fundoscopic exam</strong>: Papilledema, hemorrhages</li>
+</ol>
+<h3 id="classification">Classification</h3>
+<h4 id="hypertensive-emergency">Hypertensive Emergency</h4>
+<ul>
+<li>BP &gt; 180/120 mmHg WITH end-organ damage</li>
+<li>Requires immediate BP reduction (within 1 hour)</li>
+<li>ICU admission</li>
+</ul>
+<h4 id="hypertensive-urgency">Hypertensive Urgency</h4>
+<ul>
+<li>BP &gt; 180/120 mmHg WITHOUT end-organ damage</li>
+<li>Gradual BP reduction over 24-48 hours</li>
+<li>Can manage on floor with close monitoring</li>
+</ul>
+<h3 id="interventions-2">Interventions</h3>
+<h4 id="hypertensive-emergency-1">Hypertensive Emergency</h4>
+<p><strong>Target</strong>: Reduce MAP by 10-20% in first hour, then
+5-15% over next 23 hours</p>
+<p><strong>IV Medications</strong>: 1. <strong>Labetalol</strong>
+10-20mg IV push, then infusion 2. <strong>Nicardipine</strong> 5mg/hr IV
+infusion, titrate 3. <strong>Hydralazine</strong> 10-20mg IV (pregnancy)
+4. <strong>Nitroprusside</strong> (last resort, ICU only)</p>
+<p><strong>Specific Conditions</strong>: - <strong>Aortic
+dissection</strong>: Beta-blocker first, then vasodilator -
+<strong>Acute MI</strong>: Beta-blocker, nitroglycerin -
+<strong>Stroke</strong>: Permissive hypertension unless BP &gt; 220/120
+- <strong>Eclampsia</strong>: Magnesium sulfate, hydralazine</p>
+<h4 id="hypertensive-urgency-1">Hypertensive Urgency</h4>
+<ol type="1">
+<li>Resume or optimize oral antihypertensives</li>
+<li>Add additional agent if needed</li>
+<li>Monitor BP every 15-30 minutes initially</li>
+<li>Gradual reduction over 24-48 hours</li>
+</ol>
+<h3 id="medications-to-review-2">Medications to Review</h3>
+<ul>
+<li>Antihypertensives: Check compliance</li>
+<li>NSAIDs: Discontinue if possible</li>
+<li>Decongestants: Discontinue</li>
+<li>Stimulants: Discontinue</li>
+</ul>
+<hr />
+<h2 id="hypotension-systolic-bp-90-mmhg-or-map-65-mmhg">HYPOTENSION
+(Systolic BP &lt; 90 mmHg or MAP &lt; 65 mmHg)</h2>
+<h3 id="immediate-assessment-4">Immediate Assessment</h3>
+<ol type="1">
+<li><strong>Check patient status</strong>: Conscious, perfusion (skin,
+urine output)</li>
+<li><strong>Assess volume status</strong>: JVP, lung sounds, edema</li>
+<li><strong>Review medications</strong>: Recent antihypertensives,
+sedatives</li>
+<li><strong>Check for bleeding</strong>: Surgical sites, drains, GI</li>
+</ol>
+<h3 id="common-causes-3">Common Causes</h3>
+<ul>
+<li>Hypovolemia (bleeding, dehydration)</li>
+<li>Sepsis/septic shock</li>
+<li>Cardiogenic shock</li>
+<li>Medication effect</li>
+<li>Anaphylaxis</li>
+<li>Adrenal insufficiency</li>
+</ul>
+<h3 id="interventions-3">Interventions</h3>
+<h4 id="immediate-actions-1">Immediate Actions</h4>
+<ol type="1">
+<li><p><strong>Fluid resuscitation</strong></p>
+<ul>
+<li>500-1000mL crystalloid bolus</li>
+<li>Reassess after each bolus</li>
+<li>Monitor for fluid overload</li>
+</ul></li>
+<li><p><strong>Trendelenburg position</strong> (if appropriate)</p></li>
+<li><p><strong>Hold antihypertensives and sedatives</strong></p></li>
+<li><p><strong>Obtain labs</strong></p>
+<ul>
+<li>CBC, lactate, BMP</li>
+<li>Blood cultures if sepsis suspected</li>
+<li>Cortisol if adrenal insufficiency suspected</li>
+</ul></li>
+</ol>
+<h4 id="vasopressor-support-if-fluid-refractory">Vasopressor Support (if
+fluid-refractory)</h4>
+<p><strong>Target MAP ≥ 65 mmHg</strong></p>
+<ol type="1">
+<li><strong>Norepinephrine</strong> (first-line)
+<ul>
+<li>Start 0.05-0.1 mcg/kg/min</li>
+<li>Titrate to effect</li>
+</ul></li>
+<li><strong>Vasopressin</strong> (adjunct)
+<ul>
+<li>0.03-0.04 units/min (fixed dose)</li>
+</ul></li>
+<li><strong>Epinephrine</strong> (if refractory)
+<ul>
+<li>Start 0.05-0.2 mcg/kg/min</li>
+</ul></li>
+<li><strong>Phenylephrine</strong> (if tachycardia concern)
+<ul>
+<li>Start 0.5-1 mcg/kg/min</li>
+</ul></li>
+</ol>
+<h4 id="specific-treatments-1">Specific Treatments</h4>
+<ul>
+<li><strong>Septic shock</strong>: Antibiotics within 1 hour, source
+control</li>
+<li><strong>Cardiogenic shock</strong>: Inotropes (dobutamine), consider
+mechanical support</li>
+<li><strong>Anaphylaxis</strong>: Epinephrine 0.3-0.5mg IM,
+antihistamines, steroids</li>
+<li><strong>Adrenal crisis</strong>: Hydrocortisone 100mg IV</li>
+</ul>
+<h3 id="monitoring">Monitoring</h3>
+<ul>
+<li>Continuous BP monitoring (arterial line if on vasopressors)</li>
+<li>Urine output (goal &gt; 0.5 mL/kg/hr)</li>
+<li>Lactate clearance</li>
+<li>Central venous pressure (if central line)</li>
+</ul>
+<hr />
+<h2 id="fever-temperature-39c">FEVER (Temperature &gt; 39°C)</h2>
+<h3 id="immediate-assessment-5">Immediate Assessment</h3>
+<ol type="1">
+<li><strong>Assess for infection source</strong>
+<ul>
+<li>Respiratory: Cough, sputum, infiltrate</li>
+<li>Urinary: Dysuria, CVA tenderness</li>
+<li>Surgical site: Erythema, drainage</li>
+<li>Catheter-related: Line sites</li>
+<li>Abdominal: Pain, peritoneal signs</li>
+</ul></li>
+<li><strong>Check for non-infectious causes</strong>
+<ul>
+<li>Drug fever</li>
+<li>Transfusion reaction</li>
+<li>Malignant hyperthermia</li>
+<li>Neuroleptic malignant syndrome</li>
+</ul></li>
+</ol>
+<h3 id="interventions-4">Interventions</h3>
+<h4 id="immediate-actions-2">Immediate Actions</h4>
+<ol type="1">
+<li><strong>Antipyretics</strong>
+<ul>
+<li>Acetaminophen 650-1000mg PO/PR</li>
+<li>Ibuprofen 400-600mg PO (if no contraindications)</li>
+</ul></li>
+<li><strong>Cooling measures</strong> (if &gt; 40°C)
+<ul>
+<li>Remove blankets</li>
+<li>Cooling blanket</li>
+<li>Ice packs to groin/axilla</li>
+</ul></li>
+<li><strong>Obtain cultures BEFORE antibiotics</strong>
+<ul>
+<li>Blood cultures x2 (different sites)</li>
+<li>Urine culture</li>
+<li>Sputum culture</li>
+<li>Wound culture if applicable</li>
+</ul></li>
+<li><strong>Diagnostic workup</strong>
+<ul>
+<li>CBC with differential</li>
+<li>Urinalysis</li>
+<li>Chest X-ray</li>
+<li>Consider CT if source unclear</li>
+</ul></li>
+</ol>
+<h4 id="antibiotic-therapy">Antibiotic Therapy</h4>
+<p><strong>If sepsis suspected</strong>: Start empiric antibiotics
+within 1 hour</p>
+<p><strong>Empiric Coverage</strong> (adjust based on local
+antibiogram): - <strong>Community-acquired</strong>: Ceftriaxone +
+azithromycin - <strong>Hospital-acquired</strong>:
+Piperacillin-tazobactam or meropenem - <strong>MRSA risk</strong>: Add
+vancomycin - <strong>Fungal risk</strong>: Consider fluconazole or
+echinocandin</p>
+<p><strong>De-escalate</strong> based on culture results</p>
+<h3 id="special-considerations">Special Considerations</h3>
+<ul>
+<li><strong>Neutropenic fever</strong>: Immediate broad-spectrum
+antibiotics</li>
+<li><strong>Post-operative fever</strong>: Consider atelectasis, DVT,
+infection</li>
+<li><strong>Central line</strong>: Consider line removal if CLABSI</li>
+</ul>
+<hr />
+<h2 id="respiratory-distress-rr-30-or-8-breathsmin">RESPIRATORY DISTRESS
+(RR &gt; 30 or &lt; 8 breaths/min)</h2>
+<h3 id="tachypnea-rr-30">Tachypnea (RR &gt; 30)</h3>
+<h4 id="immediate-assessment-6">Immediate Assessment</h4>
+<ol type="1">
+<li><strong>Assess work of breathing</strong>: Accessory muscles,
+retractions</li>
+<li><strong>Auscultate lungs</strong>: Wheezing, crackles, decreased
+sounds</li>
+<li><strong>Check oxygen saturation</strong></li>
+<li><strong>Assess mental status</strong></li>
+</ol>
+<h4 id="common-causes-4">Common Causes</h4>
+<ul>
+<li>Hypoxemia</li>
+<li>Metabolic acidosis</li>
+<li>Pain</li>
+<li>Anxiety</li>
+<li>Pulmonary embolism</li>
+<li>Pneumonia</li>
+<li>Pulmonary edema</li>
+</ul>
+<h4 id="interventions-5">Interventions</h4>
+<ol type="1">
+<li><strong>Increase oxygen</strong> as needed</li>
+<li><strong>Treat underlying cause</strong></li>
+<li><strong>Consider non-invasive ventilation</strong> (CPAP/BiPAP)</li>
+<li><strong>Prepare for intubation</strong> if worsening</li>
+</ol>
+<h3 id="bradypnea-rr-8">Bradypnea (RR &lt; 8)</h3>
+<h4 id="immediate-assessment-7">Immediate Assessment</h4>
+<ol type="1">
+<li><strong>Check responsiveness</strong>: Arousable?</li>
+<li><strong>Assess airway patency</strong></li>
+<li><strong>Check oxygen saturation</strong></li>
+<li><strong>Review medications</strong>: Opioids, sedatives</li>
+</ol>
+<h4 id="common-causes-5">Common Causes</h4>
+<ul>
+<li>Opioid overdose</li>
+<li>Over-sedation</li>
+<li>Neurological event (stroke, increased ICP)</li>
+<li>Metabolic alkalosis</li>
+</ul>
+<h4 id="interventions-6">Interventions</h4>
+<ol type="1">
+<li><strong>Stimulate patient</strong>: Verbal, tactile</li>
+<li><strong>Naloxone</strong> if opioid suspected (0.4mg IV, may
+repeat)</li>
+<li><strong>Bag-mask ventilation</strong> if inadequate</li>
+<li><strong>Prepare for intubation</strong> if not improving</li>
+<li><strong>Hold sedatives/opioids</strong></li>
+</ol>
+<hr />
+<h2 id="general-principles">General Principles</h2>
+<h3 id="always-consider">Always Consider</h3>
+<ol type="1">
+<li><strong>Patient’s baseline</strong>: Compare to historical
+vitals</li>
+<li><strong>Trending</strong>: Is this acute or gradual?</li>
+<li><strong>Multiple abnormalities</strong>: Suggests systemic
+process</li>
+<li><strong>Medication effects</strong>: Recent changes or
+interactions</li>
+<li><strong>Comorbidities</strong>: Chronic conditions affecting
+interpretation</li>
+</ol>
+<h3 id="communication">Communication</h3>
+<ol type="1">
+<li><strong>Notify physician</strong> per alert severity</li>
+<li><strong>Document</strong> interventions and response</li>
+<li><strong>Update care team</strong> on patient status</li>
+<li><strong>Escalate</strong> if not responding to initial
+interventions</li>
+</ol>
+<h3 id="safety">Safety</h3>
+<ol type="1">
+<li><strong>Stay with unstable patient</strong></li>
+<li><strong>Call for help</strong> early</li>
+<li><strong>Prepare for worst-case</strong> (code cart, intubation
+equipment)</li>
+<li><strong>Continuous monitoring</strong> until stable</li>
+</ol>
+<hr />
+<p><strong>Document Version</strong>: 1.0<br />
+<strong>Last Updated</strong>: 2026-04-30<br />
+<strong>Review Frequency</strong>: Quarterly<br />
+<strong>References</strong>: ACLS Guidelines, SCCM Guidelines,
+UpToDate</p>
+</body>
+</html>

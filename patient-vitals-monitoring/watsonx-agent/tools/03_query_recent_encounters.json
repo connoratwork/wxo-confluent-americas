@@ -1,0 +1,120 @@
+{
+  "name": "query_recent_encounters",
+  "description": "Get current and recent encounter information including admission dates, diagnoses, attending physicians, and locations. Essential for understanding the clinical context of the alert.",
+  "type": "sql_query",
+  "connection": {
+    "type": "watsonx.data",
+    "catalog": "iceberg_data",
+    "schema": "healthcare"
+  },
+  "parameters": [
+    {
+      "name": "patient_id",
+      "type": "string",
+      "description": "Internal patient identifier",
+      "required": true
+    },
+    {
+      "name": "include_past_encounters",
+      "type": "boolean",
+      "description": "Include past encounters (last 30 days) in addition to current",
+      "required": false,
+      "default": true
+    }
+  ],
+  "query": "SELECT \n  e.encounter_id,\n  e.patient_id,\n  e.encounter_type,\n  e.admission_date,\n  e.discharge_date,\n  e.status,\n  e.primary_diagnosis_code,\n  e.primary_diagnosis_description,\n  e.attending_physician_id,\n  e.attending_physician_name,\n  e.location_unit,\n  e.location_room,\n  e.location_bed,\n  e.admission_source,\n  e.chief_complaint,\n  CASE \n    WHEN e.discharge_date IS NULL THEN 'CURRENT'\n    ELSE 'PAST'\n  END as encounter_status,\n  CASE \n    WHEN e.discharge_date IS NULL THEN \n      DATEDIFF(CURRENT_DATE, e.admission_date)\n    ELSE \n      DATEDIFF(e.discharge_date, e.admission_date)\n  END as length_of_stay_days\nFROM iceberg_data.healthcare.encounters e\nWHERE e.patient_id = :patient_id\n  AND (\n    e.discharge_date IS NULL \n    OR (:include_past_encounters = true AND e.discharge_date >= CURRENT_DATE - INTERVAL 30 DAY)\n  )\nORDER BY \n  CASE WHEN e.discharge_date IS NULL THEN 0 ELSE 1 END,\n  e.admission_date DESC\nLIMIT 5",
+  "output_format": {
+    "type": "array",
+    "description": "List of encounters, current encounter first",
+    "items": {
+      "type": "object",
+      "properties": {
+        "encounter_id": "string",
+        "encounter_type": "string (INPATIENT, EMERGENCY, OBSERVATION)",
+        "admission_date": "date-time",
+        "discharge_date": "date-time or null",
+        "status": "string (ACTIVE, DISCHARGED, TRANSFERRED)",
+        "primary_diagnosis_code": "string (ICD-10 code)",
+        "primary_diagnosis_description": "string",
+        "attending_physician_name": "string",
+        "location": "string (unit-room-bed)",
+        "admission_source": "string",
+        "chief_complaint": "string",
+        "encounter_status": "string (CURRENT or PAST)",
+        "length_of_stay_days": "integer"
+      }
+    }
+  },
+  "usage_notes": [
+    "Current encounter (discharge_date IS NULL) is listed first",
+    "Use primary_diagnosis to understand clinical context",
+    "Attending physician should be primary notification recipient",
+    "Location information helps verify alert is from correct patient",
+    "Length of stay may indicate complexity of case",
+    "Past encounters provide historical context for recurring issues"
+  ],
+  "clinical_interpretation": {
+    "encounter_types": {
+      "INPATIENT": "Admitted patient requiring continuous care",
+      "EMERGENCY": "Emergency department visit",
+      "OBSERVATION": "Short-term monitoring, typically <24 hours",
+      "OUTPATIENT": "Scheduled visit, not admitted"
+    },
+    "admission_sources": {
+      "EMERGENCY_DEPT": "Admitted through ED",
+      "DIRECT_ADMISSION": "Scheduled admission",
+      "TRANSFER": "Transferred from another facility",
+      "READMISSION": "Readmitted within 30 days"
+    },
+    "notes": [
+      "Recent readmissions may indicate inadequate discharge planning",
+      "Multiple recent ED visits suggest chronic condition management issues",
+      "Long length of stay (>7 days) indicates complex case",
+      "Transfers may indicate escalation of care needs"
+    ]
+  },
+  "example_input": {
+    "patient_id": "PAT-001",
+    "include_past_encounters": true
+  },
+  "example_output": [
+    {
+      "encounter_id": "ENC-2026-04-25-001",
+      "patient_id": "PAT-001",
+      "encounter_type": "INPATIENT",
+      "admission_date": "2026-04-25T08:30:00Z",
+      "discharge_date": null,
+      "status": "ACTIVE",
+      "primary_diagnosis_code": "I50.9",
+      "primary_diagnosis_description": "Heart failure, unspecified",
+      "attending_physician_id": "PHY-123",
+      "attending_physician_name": "Dr. Michael Chen",
+      "location_unit": "ICU-A",
+      "location_room": "101",
+      "location_bed": "A",
+      "admission_source": "EMERGENCY_DEPT",
+      "chief_complaint": "Shortness of breath, chest pain",
+      "encounter_status": "CURRENT",
+      "length_of_stay_days": 5
+    },
+    {
+      "encounter_id": "ENC-2026-04-10-001",
+      "patient_id": "PAT-001",
+      "encounter_type": "INPATIENT",
+      "admission_date": "2026-04-10T14:20:00Z",
+      "discharge_date": "2026-04-15T10:00:00Z",
+      "status": "DISCHARGED",
+      "primary_diagnosis_code": "I48.91",
+      "primary_diagnosis_description": "Atrial fibrillation",
+      "attending_physician_id": "PHY-123",
+      "attending_physician_name": "Dr. Michael Chen",
+      "location_unit": "CARDIOLOGY",
+      "location_room": "305",
+      "location_bed": "B",
+      "admission_source": "EMERGENCY_DEPT",
+      "chief_complaint": "Palpitations, irregular heartbeat",
+      "encounter_status": "PAST",
+      "length_of_stay_days": 5
+    }
+  ]
+}
