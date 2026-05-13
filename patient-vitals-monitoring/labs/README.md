@@ -1,6 +1,6 @@
-# Part 1: Confluent Cloud Event Processing Labs for Healthcare
+# ICU Patient Vitals Monitoring Labs
 
-Hands-on labs for building a real-time ICU vitals monitoring and alerting system using Confluent Cloud, Kafka, Schema Registry, and Flink SQL.
+Hands-on labs for building a real-time ICU vitals monitoring and alerting system using Confluent Cloud, Kafka, Schema Registry, Flink SQL, and watsonx Orchestrate.
 
 ## 🎯 Overview
 
@@ -49,6 +49,25 @@ Test your ICU monitoring system with realistic scenarios:
 
 ---
 
+### [Lab 3: watsonx Orchestrate Agent Integration](lab3-watsonx-agent-integration/README.md)
+**Duration:** 60-90 minutes | **Difficulty:** Intermediate
+
+Integrate AI-powered clinical decision support with your vitals monitoring pipeline:
+- ✅ Create and configure a watsonx Orchestrate agent
+- ✅ Upload clinical knowledge base (thresholds, interventions, notifications)
+- ✅ Extract integration credentials
+- ✅ Configure Python consumer for agent integration
+- ✅ Test end-to-end workflow with agent-enriched alerts
+
+**What you'll build:**
+- watsonx Orchestrate agent: `ICU Vitals Alert Analyzer`
+- Clinical knowledge base with evidence-based guidelines
+- Agent-enabled consumer application
+- Output topic: `icu.vitals.alerts.enriched`
+- AI-powered clinical recommendations and notifications
+
+**End result:** A complete AI-augmented healthcare monitoring system that provides evidence-based clinical decision support, risk stratification, and actionable recommendations for care teams.
+
 ---
 
 ## 🎓 Learning Path
@@ -70,6 +89,13 @@ Test your ICU monitoring system with realistic scenarios:
 │  └─ Tune simulation settings                               │
 └─────────────────────────────────────────────────────────────┘
                           ↓
+┌─────────────────────────────────────────────────────────────┐
+│  Lab 3: watsonx Agent Integration (60-90 min)              │
+│  ├─ Create watsonx Orchestrate agent                       │
+│  ├─ Upload clinical knowledge base                         │
+│  ├─ Configure agent integration                            │
+│  └─ Test AI-enriched alerts                                │
+└─────────────────────────────────────────────────────────────┘
 ```
 
 ## 📋 Prerequisites
@@ -160,12 +186,16 @@ By completing these labs, you will be able to:
 - ✅ Distinguish high-frequency and standard-frequency telemetry
 - ✅ Relate vitals anomalies to alerting severity
 - ✅ Evaluate stream processing patterns for clinical monitoring
+- ✅ Apply evidence-based clinical decision-making with AI
+- ✅ Integrate generative AI into healthcare workflows
 
 ### System Design
 - ✅ Separate raw telemetry from derived alert streams
 - ✅ Model healthcare data with JSON schemas
 - ✅ Prepare downstream topics for agent-based enrichment
 - ✅ Think through scalability and observability considerations
+- ✅ Design AI-augmented event processing pipelines
+- ✅ Implement schema-validated agent responses
 
 ## 📊 Expected Outcomes
 
@@ -181,11 +211,18 @@ By completing these labs, you will be able to:
 - ✅ Confidence in end-to-end stream processing behavior
 - ✅ Understanding of how to tune simulation and validation
 
+### After Lab 3
+- ✅ watsonx Orchestrate agent configured and operational
+- ✅ Clinical knowledge base integrated
+- ✅ AI-enriched alerts with clinical recommendations
+- ✅ Evidence-based decision support in real-time
+- ✅ Complete healthcare AI workflow from vitals to action
 
 ## 🚀 Getting Started
 
 1. Start with [Lab 1](lab1-confluent-setup/README.md) to build the core infrastructure
 2. Continue with [Lab 2](lab2-testing-vitals-scenarios/README.md) to run and validate scenarios
+3. Complete with [Lab 3](lab3-watsonx-agent-integration/README.md) to add AI-powered clinical decision support
 
 Each lab includes:
 - clear objectives
@@ -196,9 +233,11 @@ Each lab includes:
 
 ## 💡 Tips for Success
 
-1. Follow the labs in order
+1. Follow the labs in order - each builds on the previous
 2. Keep your Confluent credentials and topic names handy
 3. Use the provided schemas and SQL files from the parent directory
+4. For Lab 3, ensure you have access to watsonx Orchestrate
+5. Save your watsonx Orchestrate credentials securely
 4. Verify each checkpoint before moving on
 5. Start with the default producer settings before tuning simulation rates
 

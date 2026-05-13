@@ -58,6 +58,17 @@ Test your ICU monitoring system with realistic scenarios:
 **Location:** `labs/lab2-testing-vitals-scenarios/README.md`
 
 
+### Lab 3: watsonx Orchestrate Agent Integration for ICU Vitals
+**Duration:** 60-90 minutes | **Difficulty:** Intermediate
+
+Integrate AI-powered clinical decision support with your vitals monitoring pipeline:
+- Create and configure a watsonx Orchestrate agent
+- Upload clinical knowledge base (thresholds, interventions, notifications)
+- Extract integration credentials for API access
+- Configure Python consumer for agent integration
+- Test end-to-end workflow with agent-enriched alerts
+- Validate AI-generated clinical recommendations
+
 **Location:** `labs/lab3-watsonx-agent-integration/README.md`
 
 ## 🔑 Key Components
@@ -101,7 +112,7 @@ Test your ICU monitoring system with realistic scenarios:
 1. Start with `labs/README.md` for overview
 2. Follow `labs/lab1-confluent-setup/README.md` to build infrastructure
 3. Continue with `labs/lab2-testing-vitals-scenarios/README.md` to test
-4. Complete `labs/lab3-watsonx-agent-integration/README.md` for AI integration
+4. Complete `labs/lab3-watsonx-agent-integration/README.md` for AI-powered clinical decision support
 
 ### File References
 All labs reference files in the parent directory structure:
@@ -118,7 +129,9 @@ To verify proper setup:
 - Flink tables created and queries deployed
 - Producer successfully generates vitals data
 - Consumer receives and processes alerts
-- Agent integration enriches alerts with AI-powered recommendations
+- watsonx Orchestrate agent configured with clinical knowledge
+- Agent integration enriches alerts with AI-powered clinical recommendations
+- Enriched alerts published to output topic with schema validation
 
 ## 📝 Important Notes
 
@@ -129,5 +142,5 @@ To verify proper setup:
 
 ---
 
-**Last Updated**: 2026-05-05  
-**Maintained By**: Project team
+**Last Updated**: 2026-05-13
+**Maintained By**: Healthcare Informatics Team
