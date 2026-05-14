@@ -362,7 +362,7 @@ Schema `agent.fraud.response-value` shows version 1.
 
 **What you'll do:** Provision computing resources for stream processing.
 
-**Note : Confluent will automaticall provision the computing resource,but the default is going to be 50 CFUs, for the lab purposes we recommend the following setups to make sure you don't incurr high compute cost..
+**Note : Confluent will automatically provision the computing resource, but the default is going to be 50 CFUs, for the lab purposes we recommend the following setups to make sure you don't incur high compute cost.
 
 1. In your environment, 
 
