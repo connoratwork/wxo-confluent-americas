@@ -140,7 +140,9 @@ patient-vitals-monitoring/
 │   ├── LAB_STRUCTURE.md               # Lab organization
 │   ├── lab1-confluent-setup/          # Infrastructure setup
 │   │   └── README.md
-│   └── lab2-testing-vitals-scenarios/ # Testing scenarios
+│   ├── lab2-testing-vitals-scenarios/ # Testing scenarios
+│   │   └── README.md
+│   └── lab3-watsonx-agent-integration/ # AI-powered clinical decision support
 │       └── README.md
 ├── tests/                             # Test scripts and data
 │   └── test_data/

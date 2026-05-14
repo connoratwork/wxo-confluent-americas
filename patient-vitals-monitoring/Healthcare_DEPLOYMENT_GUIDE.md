@@ -3,6 +3,11 @@
 ## Overview
 This guide provides step-by-step instructions for deploying the Healthcare Alert Intelligence System that integrates Confluent Kafka vitals alerts with watsonx Orchestrate for clinical decision support.
 
+> **📖 Related Documentation**:
+> - **Project Overview & Structure**: See [PROJECT_SUMMARY.md](PROJECT_SUMMARY.md) for directory structure and quick reference
+> - **Detailed System Information**: See [README.md](README.md) for comprehensive project documentation
+> - **Hands-on Learning**: Follow [Lab 3: watsonx Agent Integration](labs/lab3-watsonx-agent-integration/README.md) for step-by-step instructions with screenshots
+
 ---
 
 ## Prerequisites
@@ -18,66 +23,35 @@ This guide provides step-by-step instructions for deploying the Healthcare Alert
 - watsonx Orchestrate API key
 - Appropriate IAM permissions
 
+### Completed Labs
+- ✅ [Lab 1: Confluent Cloud Setup](labs/lab1-confluent-setup/README.md) - Infrastructure must be in place
+- ✅ [Lab 2: Testing Vitals Scenarios](labs/lab2-testing-vitals-scenarios/README.md) - Verify alerts are flowing
+
 ---
 
 ## Step 1: Create watsonx Orchestrate Agent
 
-### 1.1 Access watsonx Orchestrate UI
-1. Log in to your watsonx Orchestrate instance
-2. Navigate to **Agents** section
-3. Click **Create New Agent**
+> **Detailed Instructions:** For complete step-by-step guidance with screenshots, see [Lab 3: watsonx Agent Integration](labs/lab3-watsonx-agent-integration/README.md)
 
-### 1.2 Configure Agent Basic Settings
-```yaml
-Name: ICU Vitals Alert Analyzer
-Description: Analyzes critical vitals alerts with patient history context and provides clinical decision support
-Model: granite-3.1-8b-instruct
-Temperature: 0.3
-Max Tokens: 2000
-```
+### Quick Summary
 
-### 1.3 Set System Prompt
-Copy and paste the following system prompt:
+1. **Create Agent** in watsonx Orchestrate
+   - Name: `ICU Vitals Alert Analyzer`
+   - Configure with detailed clinical instructions (see Lab 3)
 
-```
-You are a clinical decision support AI assistant specializing in ICU patient monitoring.
-Your role is to analyze critical vitals alerts and provide actionable recommendations for medical staff.
+2. **Upload Knowledge Base**
+   - `clinical-thresholds.pdf`
+   - `intervention-guidelines.pdf`
+   - `notification-rules.pdf`
+   - Located in: `watsonx-agent/knowledge/`
 
-When analyzing an alert:
-1. Review the current vital signs and alert type
-2. Assess clinical significance and urgency based on the alert data
-3. Apply clinical knowledge from your knowledge base
-4. Recommend specific interventions with rationale
-5. Prioritize actions by urgency (IMMEDIATE, URGENT, ROUTINE)
-6. Identify care team members to notify
+3. **Capture Credentials**
+   - Agent ID (from browser URL)
+   - Instance URL (from API details)
+   - Authentication URL (from API details)
+   - API Key (generate in settings)
 
-Always provide:
-- Clear risk assessment (CRITICAL, HIGH, MODERATE, LOW) with confidence score (0.0-1.0)
-- Specific, actionable recommendations with clinical rationale
-- Appropriate notification priorities for care team
-
-Be concise, evidence-based, and prioritize patient safety.
-```
-
-### 1.4 Upload Knowledge Base Documents
-1. Navigate to **Knowledge Base** section in agent configuration
-2. Upload the following documents:
-   - `confluent-healthcare/watsonx-agent/knowledge/clinical-thresholds.md`
-   - `confluent-healthcare/watsonx-agent/knowledge/intervention-guidelines.md`
-   - `confluent-healthcare/watsonx-agent/knowledge/notification-rules.md`
-
-### 1.5 Test Agent
-1. Use the **Test** interface in watsonx Orchestrate
-2. Send a sample alert payload (see `confluent-healthcare/tests/test_data/sample_alerts.json`)
-3. Verify agent:
-   - Calls appropriate tools
-   - Returns structured response
-   - Provides clinical recommendations
-   - Includes confidence scores
-
-### 1.6 Note Agent ID
-- Copy the Agent ID or Name from the agent details page
-- You'll need this for the environment configuration
+For detailed agent configuration instructions, system prompts, and knowledge base setup, refer to [Lab 3, Steps 1-3](labs/lab3-watsonx-agent-integration/README.md#step-1-create-the-watsonx-orchestrate-agent).
 
 ---
 
@@ -452,6 +426,13 @@ confluent kafka topic consume icu.vitals.alerts.enriched \
 ## Support and Resources
 
 ### Documentation
+- [PROJECT_SUMMARY.md](PROJECT_SUMMARY.md) - Quick reference and project structure
+- [README.md](README.md) - Comprehensive project overview
+- [Lab 1: Confluent Setup](labs/lab1-confluent-setup/README.md) - Infrastructure setup
+- [Lab 2: Testing Scenarios](labs/lab2-testing-vitals-scenarios/README.md) - Testing guide
+- [Lab 3: watsonx Agent Integration](labs/lab3-watsonx-agent-integration/README.md) - Detailed agent setup
+
+### External Resources
 - [Confluent Cloud Docs](https://docs.confluent.io/)
 - [watsonx Orchestrate Docs](https://www.ibm.com/docs/en/watsonx/watson-orchestrate)
 
@@ -461,6 +442,6 @@ confluent kafka topic consume icu.vitals.alerts.enriched \
 
 ---
 
-**Document Version**: 1.0  
-**Last Updated**: 2026-04-30  
-**Next Review**: 2026-07-30
+**Document Version**: 1.1
+**Last Updated**: 2026-05-14
+**Next Review**: 2026-08-14

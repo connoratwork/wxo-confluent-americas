@@ -3,6 +3,8 @@
 ## Overview
 This directory contains the configuration and knowledge base for the watsonx Orchestrate agent that provides clinical decision support for ICU vitals alerts.
 
+> **Getting Started:** For complete setup instructions, see [Lab 3: watsonx Agent Integration](../labs/lab3-watsonx-agent-integration/README.md)
+
 ## Agent Purpose
 The **ICU Vitals Alert Analyzer** agent:
 - Analyzes critical vitals alerts from Confluent Kafka
@@ -80,7 +82,7 @@ The agent uses a specialized system prompt that instructs it to:
 5. Prioritize actions by urgency
 6. Identify care team to notify
 
-See `../Healthcare_DEPLOYMENT_GUIDE.md` for the complete system prompt.
+See [Lab 3: watsonx Agent Integration](../labs/lab3-watsonx-agent-integration/README.md) for the complete agent configuration and system prompt, or refer to `../Healthcare_DEPLOYMENT_GUIDE.md` for deployment instructions.
 
 ## Input Format
 
@@ -150,6 +152,8 @@ The agent returns structured clinical decisions:
 
 ## Testing the Agent
 
+> **Detailed Testing Guide:** See [Lab 3, Steps 5-7](../labs/lab3-watsonx-agent-integration/README.md#step-5-run-the-end-to-end-workflow) for complete testing instructions
+
 ### 1. Test in watsonx Orchestrate UI
 1. Navigate to your agent in watsonx Orchestrate
 2. Use the **Test** interface
@@ -162,11 +166,11 @@ The agent returns structured clinical decisions:
 
 ### 2. Test with Consumer Application
 ```bash
-cd confluent-healthcare/consumers
+cd ../consumers
 python vitals_alert_agent_consumer.py
 ```
 
-Monitor logs to see agent processing in action.
+Monitor logs to see agent processing in action. See [Lab 3](../labs/lab3-watsonx-agent-integration/README.md) for expected output and validation steps.
 
 ## Updating the Agent
 
@@ -253,6 +257,11 @@ Monitor logs to see agent processing in action.
 
 ## Support
 
+### Documentation
+- [Lab 3: watsonx Agent Integration](../labs/lab3-watsonx-agent-integration/README.md) - Complete setup guide
+- [Healthcare Deployment Guide](../Healthcare_DEPLOYMENT_GUIDE.md) - Production deployment
+- [Main README](../README.md) - Project overview
+
 ### Issues
 - Report agent issues to: [your-support-email]
 - Include alert ID and timestamp
@@ -265,6 +274,6 @@ Monitor logs to see agent processing in action.
 
 ---
 
-**Document Version**: 1.0  
-**Last Updated**: 2026-04-30  
+**Document Version**: 1.1
+**Last Updated**: 2026-05-14
 **Maintained By**: Clinical Informatics Team

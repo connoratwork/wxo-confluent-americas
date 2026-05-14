@@ -4,7 +4,10 @@ Generic Python consumer for consuming vitals data produced by the [`synthetic_vi
 
 ## Overview
 
-This consumer subscribes to Kafka topics containing ICU patient vitals data and displays the information in a formatted, human-readable output. It supports:
+This directory contains multiple consumer applications:
+
+### Basic Vitals Consumer ([`vitals_consumer.py`](vitals_consumer.py:1))
+Subscribes to Kafka topics containing ICU patient vitals data and displays the information in a formatted, human-readable output. It supports:
 
 - **Critical Vitals**: Heart rate, oxygen saturation, blood pressure (every 3 seconds)
 - **Standard Vitals**: Temperature, respiratory rate, end-tidal CO2 (every 30 seconds)
@@ -13,6 +16,17 @@ This consumer subscribes to Kafka topics containing ICU patient vitals data and 
 - Configurable topic and consumer group
 - Real-time vitals monitoring with status indicators
 - Color-coded alerts (🔴 critical, 🟡 warning, 🟢 normal)
+
+### AI-Powered Agent Consumer ([`vitals_alert_agent_consumer.py`](vitals_alert_agent_consumer.py:1))
+Integrates with watsonx Orchestrate for AI-powered clinical decision support:
+
+- Consumes vitals alerts from Kafka
+- Invokes watsonx Orchestrate agent for clinical analysis
+- Receives evidence-based intervention recommendations
+- Publishes enriched alerts with AI insights
+- Schema validation for agent responses
+
+> **Setup Guide:** For complete watsonx agent integration, see [Lab 3: watsonx Agent Integration](../labs/lab3-watsonx-agent-integration/README.md)
 
 ## Prerequisites
 
@@ -313,9 +327,12 @@ def consume(self):
 - **Schemas**: [`../schemas/icu-vitals-*.schema.json`](../schemas/)
 - **Configuration**: [`../config/.env`](../config/.env)
 - **Flink SQL**: [`../sql/flink/`](../sql/flink/) for stream processing
+- **watsonx Agent**: [`../watsonx-agent/`](../watsonx-agent/) for AI-powered clinical decision support
+- **Lab 3**: [watsonx Agent Integration](../labs/lab3-watsonx-agent-integration/README.md) for complete setup guide
 
 ## Data Flow
 
+### Basic Consumer Flow
 ```
 Producer (synthetic_vitals_producer.py)
     ↓
@@ -327,6 +344,21 @@ Consumer (vitals_consumer.py)
     ↓
 Display / Process / Store
 ```
+
+### AI-Powered Agent Flow
+```
+Producer → Kafka (icu.vitals.alerts)
+    ↓
+Agent Consumer (vitals_alert_agent_consumer.py)
+    ↓
+watsonx Orchestrate Agent (ICU Vitals Alert Analyzer)
+    ↓
+Enriched Alerts → Kafka (icu.vitals.alerts.enriched)
+    ↓
+Clinical Decision Support / Notifications
+```
+
+See [Lab 3](../labs/lab3-watsonx-agent-integration/README.md) for complete agent integration workflow.
 
 ## License
 

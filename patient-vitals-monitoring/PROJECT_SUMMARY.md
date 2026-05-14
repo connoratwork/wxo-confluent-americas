@@ -4,15 +4,16 @@
 
 This document provides a quick overview of the ICU Patient Vitals Monitoring System structure and confirms its independence from other applications.
 
+> **📖 Related Documentation**:
+> - **For Production Deployment**: See [Healthcare_DEPLOYMENT_GUIDE.md](Healthcare_DEPLOYMENT_GUIDE.md) for complete deployment instructions
+> - **For Detailed System Information**: See [README.md](README.md) for comprehensive project overview
+> - **For Hands-on Learning**: See [labs/README.md](labs/README.md) for step-by-step workshops
+
 ## 🎯 Project Overview
 
 **Purpose**: Real-time ICU patient vitals monitoring with AI-powered clinical decision support
 
-**Technology Stack**:
-- Confluent Cloud Kafka
-- Flink SQL
-- watsonx Orchestrate
-- Python 3.9+
+**Technology Stack**: Confluent Cloud Kafka, Flink SQL, watsonx Orchestrate, Python 3.9+
 
 ## 📁 Directory Structure
 
@@ -21,7 +22,6 @@ patient-vitals-monitoring/
 ├── README.md                          # Main project documentation (318 lines)
 ├── Healthcare_README.md               # Detailed healthcare overview (146 lines)
 ├── Healthcare_DEPLOYMENT_GUIDE.md     # Complete deployment guide
-├── MIGRATION_GUIDE.md                 # Separation documentation (254 lines)
 ├── PROJECT_SUMMARY.md                 # This file
 ├── .gitignore                         # Healthcare-specific ignores (60 lines)
 │
@@ -89,7 +89,9 @@ patient-vitals-monitoring/
 │   ├── LAB_STRUCTURE.md              # Lab organization
 │   ├── lab1-confluent-setup/         # Lab 1: Infrastructure
 │   │   └── README.md
-│   └── lab2-testing-vitals-scenarios/ # Lab 2: Testing
+│   ├── lab2-testing-vitals-scenarios/ # Lab 2: Testing
+│   │   └── README.md
+│   └── lab3-watsonx-agent-integration/ # Lab 3: AI Integration
 │       └── README.md
 │
 ├── tests/                             # Test Scripts
@@ -148,36 +150,14 @@ grep -r "confluent-setup\|consumer-app" patient-vitals-monitoring/ --include="*.
 
 ## 🚀 Quick Start
 
-### 1. Install Dependencies
-```bash
-cd patient-vitals-monitoring
-cd producers && pip install -r requirements.txt
-cd ../consumers && pip install -r requirements.txt
-```
+> **⚠️ For Production Deployment**: Follow the complete [Healthcare_DEPLOYMENT_GUIDE.md](Healthcare_DEPLOYMENT_GUIDE.md) instead of these quick start steps.
 
-### 2. Configure Environment
-```bash
-cp config/.env.example config/.env
-# Edit config/.env with your Confluent Cloud credentials
-```
+**Development Setup** (simplified):
+1. Install dependencies: `pip install -r producers/requirements.txt` and `pip install -r consumers/requirements.txt`
+2. Configure environment: Copy `config/.env.example` to `config/.env` and add your credentials
+3. Follow the [labs](labs/README.md) for hands-on guidance
 
-### 3. Run the System
-```bash
-# Terminal 1: Start producer
-cd producers
-python synthetic_vitals_producer.py
-
-# Terminal 2: Start consumer
-cd consumers
-python vitals_consumer.py
-```
-
-### 4. Follow the Labs
-```bash
-cd labs
-# Start with lab1-confluent-setup/README.md
-# Continue with lab2-testing-vitals-scenarios/README.md
-```
+**For detailed setup instructions**, see [Healthcare_DEPLOYMENT_GUIDE.md](Healthcare_DEPLOYMENT_GUIDE.md).
 
 ## 📚 Documentation Guide
 
@@ -186,7 +166,6 @@ cd labs
 | [README.md](README.md) | Main overview | Start here |
 | [Healthcare_README.md](Healthcare_README.md) | Detailed system info | Deep dive |
 | [Healthcare_DEPLOYMENT_GUIDE.md](Healthcare_DEPLOYMENT_GUIDE.md) | Deployment steps | Production setup |
-| [MIGRATION_GUIDE.md](MIGRATION_GUIDE.md) | Separation details | Understanding the split |
 | [labs/README.md](labs/README.md) | Labs overview | Learning path |
 | [labs/LAB_STRUCTURE.md](labs/LAB_STRUCTURE.md) | Lab organization | Lab navigation |
 
@@ -195,7 +174,7 @@ cd labs
 1. **Read**: [README.md](README.md) - Get overview
 2. **Follow**: [Lab 1](labs/lab1-confluent-setup/README.md) - Build infrastructure (90-120 min)
 3. **Test**: [Lab 2](labs/lab2-testing-vitals-scenarios/README.md) - Run scenarios (45-60 min)
-4. **Extend**: [watsonx-agent/](watsonx-agent/) - Add AI integration (60-90 min)
+4. **Integrate**: [Lab 3](labs/lab3-watsonx-agent-integration/README.md) - Add AI-powered clinical decision support (60-90 min)
 
 ## 🔐 Security & Compliance
 
@@ -235,29 +214,25 @@ cd labs
 ## 📝 Next Steps
 
 ### For Development
-1. Configure your environment
-2. Run the producers and consumers
-3. Test with synthetic data
-4. Customize thresholds and alerts
+1. Review this summary for project structure
+2. See [README.md](README.md) for detailed overview
+3. Follow [labs](labs/README.md) for hands-on learning
 
 ### For Production
-1. Follow the [Deployment Guide](Healthcare_DEPLOYMENT_GUIDE.md)
-2. Set up Confluent Cloud cluster
-3. Deploy watsonx Orchestrate agent
-5. Set up monitoring and alerting
+1. Follow the complete [Healthcare_DEPLOYMENT_GUIDE.md](Healthcare_DEPLOYMENT_GUIDE.md)
+2. Review security and compliance requirements
+3. Set up monitoring and alerting
 
 ### For Learning
-1. Complete [Lab 1](labs/lab1-confluent-setup/README.md)
-2. Complete [Lab 2](labs/lab2-testing-vitals-scenarios/README.md)
-3. Explore watsonx agent integration
-4. Customize for your use case
+1. Complete [Lab 1](labs/lab1-confluent-setup/README.md) - Infrastructure setup
+2. Complete [Lab 2](labs/lab2-testing-vitals-scenarios/README.md) - Testing scenarios
+3. Complete [Lab 3](labs/lab3-watsonx-agent-integration/README.md) - AI integration
 
-## 🤝 Support
+## 🤝 Support & Documentation
 
-- Check [README.md](README.md) for overview
-- Review [Healthcare_DEPLOYMENT_GUIDE.md](Healthcare_DEPLOYMENT_GUIDE.md) for setup
-- Consult [labs/](labs/) for hands-on guidance
-- See [MIGRATION_GUIDE.md](MIGRATION_GUIDE.md) for separation details
+- **Project Overview**: [README.md](README.md)
+- **Production Deployment**: [Healthcare_DEPLOYMENT_GUIDE.md](Healthcare_DEPLOYMENT_GUIDE.md)
+- **Hands-on Learning**: [labs/](labs/)
 
 ---
 
