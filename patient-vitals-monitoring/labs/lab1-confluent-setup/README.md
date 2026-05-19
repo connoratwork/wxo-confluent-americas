@@ -128,7 +128,7 @@ You will generate authentication credentials for Kafka and Schema Registry.
 4. Select **My Account** and key scope as **Kafka cluster**
 5. Specify **Kafka Cluster** and **Environment**
 6. Click **Create API Key**
-![create_api_key_final](./images/create_api_key_final.png)
+![create_api_key_final](./images_lab1/create_api_key_final.png)
 7. IMPORTANT: Download and save the key and secret (you can't retrieve them later)
 
 
@@ -139,7 +139,7 @@ You will generate authentication credentials for Kafka and Schema Registry.
 3. Add a name and description to help identify this API key in the future. Name & Description **`healthcare-vitals-schema`**
 4. Select **My Account** and key scope as **Schema Registry**
 5. Click **Create API Key**
-![schema registry key](images/schema%20registry%20key.png)
+![schema_registry_key](./images_lab1/schema_registry_key.png)
 7. IMPORTANT: Download and save the key and secret (you can't retrieve them later)
 
 
@@ -151,14 +151,14 @@ Retrieve the connection URLs needed for your applications.
 2. Go to your **Cluster**
 3. Copy the link under **Bootstrap server**
    Example: pkc-xxxxx.us-east-1.aws.confluent.cloud:9092
-   ![bootstrap server url](images/bootstrap%20server%20url.png)
+   ![bootstrap_server_url](./images_lab1/bootstrap_server_url.png)
 
 **Get Schema Registry URL**
 1. Navigate to your **Environment**
 2. Click on **Schema Registry**
 3. Copy the link under **Endpoints**
    Example: https://psrc-xxxxx.us-east-1.aws.confluent.cloud
-   ![schema registry url](images/schema%20registry%20url.png)
+   ![schema_registry_url](./images_lab1/schema_registry_url.png)
 
 
 ✅ **Checkpoint:** You have saved 6 values:
@@ -178,33 +178,33 @@ Best Practice: Save these in a password manager or secure vault. Never commit th
 #### Step 2.1: Create Critical Vitals Topic
 
 1. Navigate to your **Environment**
-   ![environments](images/environments.png)
+   ![environments](./images_lab1/environments.png)
 
-   
 2. Select your **Cluster**
-   ![cluster](images/cluster.png)
+   ![cluster](./images_lab1/cluster.png)
 3. Click on **Topics** and click on **Add Topic**
-   ![add topic](images/add%20topic.png)
+   ![add_topic](./images_lab1/add_topic.png)
 4. Enter the name of the topic `icu.vitals.critical`
 5. Enter the number of partitions `1`
 6. Click on **Create Topic**
 7. Click on **Save & create**
-   ![create topic](images/create%20topic.png)
+   ![create_topic](./images_lab1/create_topic.png)
 
 **Topic Configuration**
    - Retention: 7 days (default)
    - Cleanup Policy: Delete (default)
    
-####Now, let's create a Data Contract
+**Now, let's create a Data Contract**
+
 8. Click on **Data Contract** tab
 9. Add a JSON schema under the **Values** tab.
 10. Copy and paste the schema from the file [`confluent-healthcare/schemas/icu-vitals-critical.schema.json`](../../../confluent-healthcare/schemas/icu-vitals-critical.schema.json) and click on **Save**
-   ![data contract](images/data%20contract.png)
+   ![data_contract](./images_lab1/data_contract1.png)
 
 Critical: The eventTime must be "type":"integer" (not string) for Flink compatibality.    
 
-✅ **Checkpoint:** Topic [`icu.vitals.critical`](../../../confluent-healthcare/config/.env.example) exists.
-✅ **Checkpoint:** Data Contract with Subject `icu.vitals.critical-value` is registered.
+
+✅ **Checkpoint:** Topic [`icu.vitals.critical`](../../../confluent-healthcare/config/.env.example) exists. Data Contract with Subject `icu.vitals.critical-value` is registered.
 ---
 
 #### Step 2.2: Create Standard Vitals Topic
@@ -213,8 +213,7 @@ Critical: The eventTime must be "type":"integer" (not string) for Flink compatib
 2. For the **Data Contract**, copy and paste the schema from the file [`confluent-healthcare/schemas/icu-vitals-standard.schema.json`](../../../confluent-healthcare/schemas/icu-vitals-standard.schema.json) and click on **Save**
 
 
-✅ **Checkpoint:** Topic [`icu.vitals.standard`](../../../confluent-healthcare/config/.env.example) exists.
-✅ **Checkpoint:** Data Contract with Subject `icu.vitals.standard-value` is registered.
+✅ **Checkpoint:** Topic [`icu.vitals.standard`](../../../confluent-healthcare/config/.env.example) exists. Data Contract with Subject `icu.vitals.standard-value` is registered.
 ---
 
 #### Step 2.3: Create Alerts Topic
@@ -222,8 +221,7 @@ Critical: The eventTime must be "type":"integer" (not string) for Flink compatib
 1. Create a topic named:`icu.vitals.alerts` following the steps outlined above for the `icu.vitals.critical` topic.
 2. For the **Data Contract**, copy and paste the schema from the file [`confluent-healthcare/schemas/vitals-alert.schema.json`](../../../confluent-healthcare/schemas/vitals-alert.schema.json) and click on **Save**
 
-✅ **Checkpoint:** Topic [`icu.vitals.alerts`](../../../confluent-healthcare/config/.env.example) exists.
-✅ **Checkpoint:** Data Contract with Subject `icu.alerts-value` is registered.
+✅ **Checkpoint:** Topic [`icu.vitals.alerts`](../../../confluent-healthcare/config/.env.example) exists. Data Contract with Subject `icu.alerts-value` is registered.
 ---
 
 
@@ -268,9 +266,9 @@ Reference guide: [`confluent-healthcare/sql/flink/EXECUTION_GUIDE.md`](../../../
 #### Step 5.1: Create a Flink Compute Pool
 
 1. Open **Flink** in your environment
-  ![click flink](images/click%20flink.png)
+  ![click_flink](./images_lab1/click_flink.png)
 2. Go to **Compute Pools** tab
-  ![click compute pool](images/click%20compute%20pool.png) 
+  ![click_compute_pool](./images_lab1/click_compute_pool.png) 
 3. Use the same region as your Kafka cluster
 4. Max CFUs: 5 (sufficient for learning)
 6. Click **Create compute pool**

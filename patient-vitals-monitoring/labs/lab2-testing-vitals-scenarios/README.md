@@ -170,7 +170,7 @@ Important reference: [`patient-vitals-monitoring/producers/README.md`](../../../
 2. Navigate to topic `icu.vitals.critical`
 3. Open the **Messages** tab
 4. You should see messages flowing into the topic
-![critical vitals producer](images_lab2/critical20%vitals20%producer.png)
+![critical_vitals_producer](./images_lab2/critical_vitals_producer.png)
 
 You should see records with fields like:
 - `patientId`

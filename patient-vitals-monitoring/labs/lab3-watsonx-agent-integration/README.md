@@ -92,6 +92,7 @@ Restrictions:
 ### 1.3 Configure Agent Instructions
 
 Scroll down to the **Behavior** section and paste the following instructions:
+   ![agent_behavior](./images_lab3/agent_behavior.png)
 
 ```text
 You are the ICU Vitals Alert Analyzer Agent in a watsonx Orchestrate healthcare demo.
@@ -322,8 +323,11 @@ The agent requires clinical knowledge to make informed decisions.
 ### 2.1 Add Knowledge Source
 
 1. Scroll to the **Knowledge** section and click **Add source**
+  ![knowledge_addsource](./images_lab3/knowledge_addsource.png)
 2. Click **New Knowledge**
+![new_knowledge](./images_lab3/new_knowledge.png)
 3. Click **Upload Files**
+   ![upload_files](./images_lab3/upload_files.png)
 
 ### 2.2 Upload Required Files
 
@@ -354,6 +358,7 @@ The agent requires clinical knowledge to make informed decisions.
    - Stay within clinical best practices and safety guidelines
    ```
 
+   ![configure_knowledge](./images_lab3/configure_knowledge.png)
 7. Click **Save**
 
 ---
@@ -370,13 +375,17 @@ You need to extract several values from watsonx Orchestrate to configure the Pyt
    https://us-south.watson-orchestrate.cloud.ibm.com/build/agent/edit/<AGENT_ID>
    ```
 3. Copy the UUID at the end of the URL - this is your **`WXO_AGENT_ID_OR_NAME`** value
+   ![uuid](./images_lab3/uuid.png)
 
 ### 3.2 Extract Instance URL
 
 1. Click the **profile icon** in the top right corner
 2. Select **Settings**
+![instanceurl](./images_lab3/instanceurl.png)
 3. Navigate to the **API details** tab
 4. Copy the **Service Instance URL** - this is your **`WXO_INSTANCE_URL`** value
+  ![serviceurl](./images_lab3/serviceurl.png)
+
 
 ### 3.3 Extract Authentication URL
 
@@ -404,7 +413,7 @@ The API key generation process differs based on your watsonx Orchestrate deploym
 
 > [!IMPORTANT]
 > Keep these values secure and available for the next step. The Python consumer requires them to authenticate and invoke the agent.
-
+> Make sure to set WXO_INSTANCE_CLOUD to either aws or ibmcloud based on your deployment type.
 **Required Environment Variables:**
 - `WXO_INSTANCE_URL` - Service instance URL
 - `WXO_AUTH_URL` - Authentication URL
