@@ -122,13 +122,13 @@ You will generate authentication credentials for Kafka and Schema Registry.
 
 **Kafka API key**
 1. Go to your **Hamburger** menu on top right corner -> click on **API keys**
-![Add API Key](images/add%20api%20key.png)
+![add_api_key](./images_lab1/add_api_key.png)
 2. Click **Add key**
 3. Add a name and description to help identify this API key in the future. Name & Description **`healthcare-vitals-monitoring`**
 4. Select **My Account** and key scope as **Kafka cluster**
 5. Specify **Kafka Cluster** and **Environment**
 6. Click **Create API Key**
-![create api key final](images/create%20api%20key%20final.png)
+![create_api_key_final](./images/create_api_key_final.png)
 7. IMPORTANT: Download and save the key and secret (you can't retrieve them later)
 
 

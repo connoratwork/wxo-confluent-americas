@@ -65,7 +65,7 @@ This lab extends the Labs 1 and 2 vitals monitoring flow with an AI-powered clin
 
 1. Log in to your watsonx Orchestrate environment
 2. Click **Create New Agent** in the bottom left corner
-![create agent](images_lab3/create20%agent.png)
+![create_agent](./images_lab3/create_agent.png)
 
 ### 1.2 Configure Agent Details
 
