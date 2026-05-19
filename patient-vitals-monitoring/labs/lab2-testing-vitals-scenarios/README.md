@@ -110,7 +110,7 @@ SCHEMA_REGISTRY_URL=https://psrc-xxxxx.us-central1.gcp.confluent.cloud
 SCHEMA_REGISTRY_API_KEY=your_schema_registry_key_from_lab1
 SCHEMA_REGISTRY_API_SECRET=your_schema_registry_secret_from_lab1
 
-````bash
+````
 Also confirm the following producer settings exist:
 ```env
 PRODUCER_INTERVAL_SECONDS=5
