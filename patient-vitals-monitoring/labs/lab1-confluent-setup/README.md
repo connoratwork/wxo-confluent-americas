@@ -198,48 +198,48 @@ Best Practice: Save these in a password manager or secure vault. Never commit th
 
 8. Click on **Data Contract** tab
 9. Add a JSON schema under the **Values** tab.
-10. Copy and paste the schema from the file [`confluent-healthcare/schemas/icu-vitals-critical.schema.json`](../../../confluent-healthcare/schemas/icu-vitals-critical.schema.json) and click on **Save**
+10. Copy and paste the schema from the file [`patient-vitals-monitoring/schemas/icu-vitals-critical.schema.json`](../../../patient-vitals-monitoring/schemas/icu-vitals-critical.schema.json) and click on **Save**
    ![data_contract](./images_lab1/data_contract1.png)
 
 Critical: The eventTime must be "type":"integer" (not string) for Flink compatibality.    
 
 
-✅ **Checkpoint:** Topic [`icu.vitals.critical`](../../../confluent-healthcare/config/.env.example) exists. Data Contract with Subject `icu.vitals.critical-value` is registered.
+✅ **Checkpoint:** Topic [`icu.vitals.critical`](../../../patient-vitals-monitoring/config/.env.example) exists. Data Contract with Subject `icu.vitals.critical-value` is registered.
 ---
 
 #### Step 2.2: Create Standard Vitals Topic
 
 1. Create a topic named:`icu.vitals.standard` following the steps outlined above for the `icu.vitals.critical` topic.
-2. For the **Data Contract**, copy and paste the schema from the file [`confluent-healthcare/schemas/icu-vitals-standard.schema.json`](../../../confluent-healthcare/schemas/icu-vitals-standard.schema.json) and click on **Save**
+2. For the **Data Contract**, copy and paste the schema from the file [`patient-vitals-monitoring/schemas/icu-vitals-standard.schema.json`](../../../patient-vitals-monitoring/schemas/icu-vitals-standard.schema.json) and click on **Save**
 
 
-✅ **Checkpoint:** Topic [`icu.vitals.standard`](../../../confluent-healthcare/config/.env.example) exists. Data Contract with Subject `icu.vitals.standard-value` is registered.
+✅ **Checkpoint:** Topic [`icu.vitals.standard`](../../../patient-vitals-monitoring/config/.env.example) exists. Data Contract with Subject `icu.vitals.standard-value` is registered.
 ---
 
 #### Step 2.3: Create Alerts Topic
 
 1. Create a topic named:`icu.vitals.alerts` following the steps outlined above for the `icu.vitals.critical` topic.
-2. For the **Data Contract**, copy and paste the schema from the file [`confluent-healthcare/schemas/vitals-alert.schema.json`](../../../confluent-healthcare/schemas/vitals-alert.schema.json) and click on **Save**
+2. For the **Data Contract**, copy and paste the schema from the file [`cpatient-vitals-monitoring/schemas/vitals-alert.schema.json`](../../../patient-vitals-monitoring/schemas/vitals-alert.schema.json) and click on **Save**
 
-✅ **Checkpoint:** Topic [`icu.vitals.alerts`](../../../confluent-healthcare/config/.env.example) exists. Data Contract with Subject `icu.alerts-value` is registered.
+✅ **Checkpoint:** Topic [`icu.vitals.alerts`](../../../patient-vitals-monitoring/config/.env.example) exists. Data Contract with Subject `icu.alerts-value` is registered.
 ---
 
 
 ### Part 4: Configure Local Environment
 
-Before later labs, prepare your local config file using [`confluent-healthcare/config/.env.example`](../../../confluent-healthcare/config/.env.example).
+Before later labs, prepare your local config file using [`patient-vitals-monitoring/config/.env.example`](../../../patient-vitals-monitoring/config/.env.example).
 
 #### Step 4.1: Copy the Example Environment File
 
 From the repository root:
 
 ```bash
-cp confluent-healthcare/config/.env.example confluent-healthcare/config/.env
+cp patient-vitals-monitoring/config/.env.example patient-vitals-monitoring/config/.env
 ```
 
 #### Step 4.2: Fill in Confluent Settings
 
-Edit [`confluent-healthcare/config/.env`](../../../confluent-healthcare/config/.env) and set:
+Edit [`patient-vitals-monitoring/config/.env`](../../../patient-vitals-monitoring/config/.env) and set:
 
 ```env
 BOOTSTRAP_SERVERS=pkc-xxxxx.us-east-1.aws.confluent.cloud:9092
@@ -259,9 +259,9 @@ ALERTS_INPUT_TOPIC=icu.vitals.alerts
 
 ### Part 5: Create Flink Tables
 
-Use the healthcare SQL assets from [`confluent-healthcare/sql/flink/`](../../../confluent-healthcare/sql/flink/).
+Use the healthcare SQL assets from [`patient-vitals-monitoring/sql/flink/`](../../../patient-vitals-monitoring/sql/flink/).
 
-Reference guide: [`confluent-healthcare/sql/flink/EXECUTION_GUIDE.md`](../../../confluent-healthcare/sql/flink/EXECUTION_GUIDE.md)
+Reference guide: [`patient-vitals-monitoring/sql/flink/EXECUTION_GUIDE.md`](../../../patient-vitals-monitoring/sql/flink/EXECUTION_GUIDE.md)
 
 #### Step 5.1: Create a Flink Compute Pool
 
@@ -280,7 +280,7 @@ Reference guide: [`confluent-healthcare/sql/flink/EXECUTION_GUIDE.md`](../../../
 #### Step 5.2: Create the Critical Vitals Table
 
 1. Open the SQL workspace
-2. Open [`confluent-healthcare/sql/flink/01_create_critical_vitals_table.sql`](../../../confluent-healthcare/sql/flink/01_create_critical_vitals_table.sql)
+2. Open [`patient-vitals-monitoring/sql/flink/01_create_critical_vitals_table.sql`](../../../patient-vitals-monitoring/sql/flink/01_create_critical_vitals_table.sql)
 3. Copy the CREATE TABLE statement into the SQL workspace
 4. Run it
 
@@ -296,7 +296,7 @@ DESCRIBE `icu_vitals_critical`;
 
 #### Step 5.3: Create the Standard Vitals Table
 
-1. Open [`confluent-healthcare/sql/flink/02_create_standard_vitals_table.sql`](../../../confluent-healthcare/sql/flink/02_create_standard_vitals_table.sql)
+1. Open [`patient-vitals-monitoring/sql/flink/02_create_standard_vitals_table.sql`](../../../patient-vitals-monitoring/sql/flink/02_create_standard_vitals_table.sql)
 2. Copy the CREATE TABLE statement into the SQL workspace
 3. Run it
 
@@ -312,7 +312,7 @@ DESCRIBE `icu_vitals_standard`;
 
 #### Step 5.4: Create the Alerts Output Table
 
-1. Open [`confluent-healthcare/sql/flink/03_create_alerts_table.sql`](../../../confluent-healthcare/sql/flink/03_create_alerts_table.sql)
+1. Open [`patient-vitals-monitoring/sql/flink/03_create_alerts_table.sql`](../../../patient-vitals-monitoring/sql/flink/03_create_alerts_table.sql)
 2. Run the statement in the Flink SQL workspace
 
 Then verify:
@@ -329,7 +329,7 @@ DESCRIBE `icu_vitals_alerts`;
 
 #### Step 6.1: Run the Alert Detection Query
 
-1. Open [`confluent-healthcare/sql/flink/04_critical_vitals_detection.sql`](../../../confluent-healthcare/sql/flink/04_critical_vitals_detection.sql)
+1. Open [`patient-vitals-monitoring/sql/flink/04_critical_vitals_detection.sql`](../../../patient-vitals-monitoring/sql/flink/04_critical_vitals_detection.sql)
 2. Copy the `INSERT INTO` logic for each query into the Flink SQL workspace as separate queries.
 3. Run the statement
 
@@ -430,19 +430,19 @@ Continue to [Lab 2: Testing ICU Vitals Scenarios](../lab2-testing-vitals-scenari
 
 - verify the topic names use dots, not underscores
 - verify schema subjects use the `<topic-name>-value` format
-- double-check the healthcare topic names in [`confluent-healthcare/config/.env.example`](../../../confluent-healthcare/config/.env.example)
+- double-check the healthcare topic names in [`patient-vitals-monitoring/config/.env.example`](../../../patient-vitals-monitoring/config/.env.example)
 
 ### Flink Table Creation Fails
 
 - confirm the corresponding Kafka topic already exists
 - confirm Schema Registry is enabled
-- review naming conventions in [`confluent-healthcare/sql/flink/EXECUTION_GUIDE.md`](../../../confluent-healthcare/sql/flink/EXECUTION_GUIDE.md)
+- review naming conventions in [`patient-vitals-monitoring/sql/flink/EXECUTION_GUIDE.md`](../../../patient-vitals-monitoring/sql/flink/EXECUTION_GUIDE.md)
 
 ### Statement Won't Run
 
 - verify the compute pool is active
 - confirm all prerequisite tables were created first
-- ensure the SQL was copied from the correct file in [`confluent-healthcare/sql/flink/`](../../../confluent-healthcare/sql/flink/)
+- ensure the SQL was copied from the correct file in [`patient-vitals-monitoring/sql/flink/`](../../../patient-vitals-monitoring/sql/flink/)
 
 ---
 
@@ -458,11 +458,11 @@ Continue to [Lab 2: Testing ICU Vitals Scenarios](../lab2-testing-vitals-scenari
 
 ## 🔗 Resources
 
-- [Healthcare project overview](../../../confluent-healthcare/README.md)
-- [Deployment guide](../../../confluent-healthcare/DEPLOYMENT_GUIDE.md)
-- [Flink execution guide](../../../confluent-healthcare/sql/flink/EXECUTION_GUIDE.md)
-- [Schema directory](../../../confluent-healthcare/schemas/)
-- [Producer configuration reference](../../../confluent-healthcare/producers/README.md)
+- [Healthcare project overview](../../../patient-vitals-monitoring/README.md)
+- [Deployment guide](../../../patient-vitals-monitoring/DEPLOYMENT_GUIDE.md)
+- [Flink execution guide](../../../patient-vitals-monitoring/sql/flink/EXECUTION_GUIDE.md)
+- [Schema directory](../../../patient-vitals-monitoring/schemas/)
+- [Producer configuration reference](../../../patient-vitals-monitoring/producers/README.md)
 
 ---
 

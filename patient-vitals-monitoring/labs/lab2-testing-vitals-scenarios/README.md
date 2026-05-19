@@ -70,7 +70,7 @@ This lab validates that your healthcare event pipeline is working correctly:
 #### Step 1.1: Install Producer Dependencies
 
 ```bash
-cd confluent-healthcare/producers
+cd patient-vitals-monitoring/producers
 pip install -r requirements.txt
 ```
 
@@ -206,7 +206,7 @@ You can also inspect raw telemetry locally using [`patient-vitals-monitoring/con
 Consume standard vitals:
 
 ```bash
-cd confluent-healthcare/consumers
+cd patient-vitals-monitoring/consumers
 python3 vitals_consumer.py
 ```
 
@@ -269,7 +269,7 @@ The exercise includes utility scripts for alert validation.
 Run one or more of these from [`patient-vitals-monitoring/consumers/`](../../../patient-vitals-monitoring/consumers/):
 
 ```bash
-cd confluent-healthcare/consumers
+cd patient-vitals-monitoring/consumers
 python3 check_alerts_topic.py
 python3 check_icu_alerts.py
 ```
@@ -298,7 +298,7 @@ PRODUCER_NUM_PATIENTS=15
 Then restart the producer:
 
 ```bash
-cd confluent-healthcare/producers
+cd patient-vitals-monitoring/producers
 python3 synthetic_vitals_producer.py
 ```
 
