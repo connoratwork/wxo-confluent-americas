@@ -717,4 +717,4 @@ After completing this lab, consider:
 
 **Document Version**: 1.0  
 **Last Updated**: 2026-05-13  
-**Maintained By**: Healthcare Informatics Team
+**Maintained By**: Project Team

@@ -461,4 +461,4 @@ This alert output becomes the contract for the watsonx Orchestrate integration.
 
 You now have a functioning raw-to-alert healthcare streaming pipeline.
 
-Continue to [Lab3: watsonx Orchestrate Agent Integration](../../lab32-watsonx-agent-integration/README.md) to enrich alerts with patient context, recommendations, and care team notifications.
+Continue to [Lab3: watsonx Orchestrate Agent Integration](../../lab3-watsonx-agent-integration/README.md) to enrich alerts with patient context, recommendations, and care team notifications.
