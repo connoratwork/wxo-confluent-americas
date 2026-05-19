@@ -35,7 +35,7 @@ Before starting Lab 3, ensure you have completed:
 - **watsonx Orchestrate instance** - Access to a watsonx Orchestrate environment
 
 > [!IMPORTANT]
-> If you don't have access to watsonx Orchestrate, contact your IBM representative or request access through your organization's IBM Cloud account.
+> If you haven't reserved a watsonx Orchestrate instance yet, follow the  instructions in the main README. This typically takes 15-30 minutes to provision.
 
 You should also have the Python consumer application available in [`../../consumers/`](../../consumers/).
 
@@ -65,6 +65,7 @@ This lab extends the Labs 1 and 2 vitals monitoring flow with an AI-powered clin
 
 1. Log in to your watsonx Orchestrate environment
 2. Click **Create New Agent** in the bottom left corner
+![create agent](images_lab3/create20%agent.png)
 
 ### 1.2 Configure Agent Details
 

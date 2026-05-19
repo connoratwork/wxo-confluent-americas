@@ -28,7 +28,7 @@ You will learn how to:
 - ✅ Completed [Lab 1: Complete Confluent Cloud Setup for ICU Vitals Monitoring](../lab1-confluent-setup/README.md)
 - Python 3.9+ installed locally
 - Repository cloned locally
-- [`confluent-healthcare/config/.env`](../../../confluent-healthcare/config/.env) configured with Confluent Cloud credentials
+- [`patient-vitals-monitoring/config/.env`](../../../patient-vitals-monitoring/config/.env) configured with Confluent Cloud credentials
 
 ## 🏗️ What You're Testing
 
@@ -90,24 +90,28 @@ pip install -r requirements.txt
 ---
 
 #### Step 1.3: Verify Environment File
-
-Open [`confluent-healthcare/config/.env`](../../../confluent-healthcare/config/.env) and verify at minimum:
-
-```env
-BOOTSTRAP_SERVERS=...
-SASL_USERNAME=...
-SASL_PASSWORD=...
-SCHEMA_REGISTRY_URL=...
-SCHEMA_REGISTRY_API_KEY=...
-SCHEMA_REGISTRY_API_SECRET=...
-
-CRITICAL_VITALS_TOPIC=icu.vitals.critical
-STANDARD_VITALS_TOPIC=icu.vitals.standard
-ALERTS_INPUT_TOPIC=icu.vitals.alerts
+1. Navigate to the **patient-vitals-monitoring** directory
+2. Copy the example file: 
+```bash
+cp .env.example .env
 ```
+3. Edit the `.env` file with credentials from Lab1:
+````bash
+# Kafka Configuration
+KAFKA_BOOTSTRAP_SERVERS=pkc-xxxxx.us-central1.gcp.confluent.cloud:9092
+KAFKA_API_KEY=your_kafka_api_key_from_lab1
+KAFKA_API_SECRET=your_kafka_api_secret_from_lab1
+KAFKA_TOPIC=fashion.inventory.events
+KAFKA_GROUP_ID=fashion-inventory-consumer-group
+KAFKA_AUTO_OFFSET_RESET=earliest
 
-Also confirm the producer settings exist:
+# Schema Registry Configuration
+SCHEMA_REGISTRY_URL=https://psrc-xxxxx.us-central1.gcp.confluent.cloud
+SCHEMA_REGISTRY_API_KEY=your_schema_registry_key_from_lab1
+SCHEMA_REGISTRY_API_SECRET=your_schema_registry_secret_from_lab1
 
+````bash
+Also confirm the following producer settings exist:
 ```env
 PRODUCER_INTERVAL_SECONDS=5
 PRODUCER_NUM_PATIENTS=10
@@ -120,12 +124,12 @@ PRODUCER_ANOMALY_RATE=0.15
 
 ### Part 2: Start the Synthetic Producer
 
-Reference: [`confluent-healthcare/producers/README.md`](../../../confluent-healthcare/producers/README.md)
+Reference: [`patient-vitals-monitoring/producers/README.md`](../../../patient-vitals-monitoring/producers/README.md)
 
 #### Step 2.1: Launch the Producer
 
 ```bash
-cd confluent-healthcare/producers
+cd patient-vitals-monitoring/producers
 python3 synthetic_vitals_producer.py
 ```
 
@@ -154,17 +158,19 @@ The producer models multiple patient states:
 
 It also injects anomalies based on configured rates so that Flink SQL can generate alert events.
 
-Important reference: [`confluent-healthcare/producers/README.md`](../../../confluent-healthcare/producers/README.md)
+Important reference: [`patient-vitals-monitoring/producers/README.md`](../../../patient-vitals-monitoring/producers/README.md)
 
 ---
 
-### Part 3: Verify Raw Kafka Data
+### Part 3: Verify in Confluent Cloud UI:
 
 #### Step 3.1: Check Critical Vitals Topic in Confluent Cloud
 
 1. Open Confluent Cloud
 2. Navigate to topic `icu.vitals.critical`
 3. Open the **Messages** tab
+4. You should see messages flowing into the topic
+![critical vitals producer](images_lab2/critical20%vitals20%producer.png)
 
 You should see records with fields like:
 - `patientId`
@@ -195,7 +201,7 @@ You should see fields like:
 
 #### Step 3.3: Validate with the Generic Consumer
 
-You can also inspect raw telemetry locally using [`confluent-healthcare/consumers/vitals_consumer.py`](../../../confluent-healthcare/consumers/vitals_consumer.py).
+You can also inspect raw telemetry locally using [`patient-vitals-monitoring/consumers/vitals_consumer.py`](../../../patient-vitals-monitoring/consumers/vitals_consumer.py).
 
 Consume standard vitals:
 
@@ -210,7 +216,7 @@ Consume critical vitals:
 python3 vitals_consumer.py icu.vitals.critical
 ```
 
-Reference: [`confluent-healthcare/consumers/README.md`](../../../confluent-healthcare/consumers/README.md)
+Reference: [`patient-vitals-monitoring/consumers/README.md`](../../../patient-vitals-monitoring/consumers/README.md)
 
 ✅ **Checkpoint:** You can view human-readable raw vitals output locally.
 
@@ -223,7 +229,7 @@ Reference: [`confluent-healthcare/consumers/README.md`](../../../confluent-healt
 In Confluent Cloud:
 
 1. Open **Flink**
-2. Open the running statement created from [`confluent-healthcare/sql/flink/04_critical_vitals_detection.sql`](../../../confluent-healthcare/sql/flink/04_critical_vitals_detection.sql)
+2. Open the running statement created from [`patient-vitals-monitoring/sql/flink/04_critical_vitals_detection.sql`](../../../patient-vitals-monitoring/sql/flink/04_critical_vitals_detection.sql)
 3. Review metrics such as:
    - records in
    - records out
@@ -258,9 +264,9 @@ Look for alert messages describing conditions such as:
 
 #### Step 4.3: Use the Alert Topic Check Scripts
 
-The healthcare project includes utility scripts for alert validation.
+The exercise includes utility scripts for alert validation.
 
-Run one or more of these from [`confluent-healthcare/consumers/`](../../../confluent-healthcare/consumers/):
+Run one or more of these from [`patient-vitals-monitoring/consumers/`](../../../patient-vitals-monitoring/consumers/):
 
 ```bash
 cd confluent-healthcare/consumers
@@ -282,7 +288,7 @@ python3 check_enriched_topic.py
 
 #### Step 5.1: Increase Alert Frequency
 
-To stress test alerting, edit [`confluent-healthcare/config/.env`](../../../confluent-healthcare/config/.env) and increase:
+To stress test alerting, edit [`patient-vitals-monitoring/config/.env`](../../../patient-vitals-monitoring/config/.env) and increase:
 
 ```env
 PRODUCER_ANOMALY_RATE=0.30
@@ -305,7 +311,7 @@ Expected effect:
 
 #### Step 5.2: Slow the Producer for Inspection
 
-For a slower demo, reduce throughput by increasing the interval or reducing patients, for example:
+Reduce throughput by increasing the interval or reducing patients, for example:
 
 ```env
 PRODUCER_INTERVAL_SECONDS=8
@@ -324,10 +330,10 @@ Expected effect:
 
 ### Part 6: Optional Validation with Topic Utilities
 
-You can also validate topic presence and configuration with helper scripts from [`confluent-healthcare/producers/`](../../../confluent-healthcare/producers/):
+You can also validate topic presence and configuration with helper scripts from [`patient-vitals-monitoring/producers/`](../../../patient-vitals-monitoring/producers/):
 
 ```bash
-cd confluent-healthcare/producers
+cd patient-vitals-monitoring/producers
 python3 check_topic_config.py
 python3 check_message_size.py
 ```
@@ -366,8 +372,8 @@ These are useful if you want to confirm:
 - simulation settings strongly influence downstream alert rate
 
 **Demo readiness**
-- the output topic `icu.vitals.alerts` is now ready for Part 2
-- the project utilities under [`confluent-healthcare/consumers/`](../../../confluent-healthcare/consumers/) help validate each stage of the workflow
+- the output topic `icu.vitals.alerts` is now ready
+- the project utilities under [`patient-vitals-monitoring/consumers/`](../../../cpatient-vitals-monitoring/consumers/) help validate each stage of the workflow
 
 ---
 
@@ -397,7 +403,7 @@ The Flink query turns abnormal measurements into alert objects with:
 - location
 - patient identifiers
 
-This alert output becomes the contract for the watsonx Orchestrate integration in Part 2.
+This alert output becomes the contract for the watsonx Orchestrate integration.
 
 ---
 
@@ -406,7 +412,7 @@ This alert output becomes the contract for the watsonx Orchestrate integration i
 ### No Raw Messages in Kafka
 
 - verify the producer is running
-- verify [`confluent-healthcare/config/.env`](../../../confluent-healthcare/config/.env) contains valid Kafka credentials
+- verify [`patient-vitals-monitoring/config/.env`](../../../patient-vitals-monitoring/config/.env) contains valid Kafka credentials
 - confirm the topics exist in Confluent Cloud
 
 ### Schema Errors from Producer
@@ -420,14 +426,14 @@ This alert output becomes the contract for the watsonx Orchestrate integration i
 - verify the Flink statement is running
 - verify the producer is generating anomalous conditions
 - raise `PRODUCER_ANOMALY_RATE`
-- inspect the query defined in [`confluent-healthcare/sql/flink/04_critical_vitals_detection.sql`](../../../confluent-healthcare/sql/flink/04_critical_vitals_detection.sql)
+- inspect the query defined in [`patient-vitals-monitoring/sql/flink/04_critical_vitals_detection.sql`](../../../patient-vitals-monitoring/sql/flink/04_critical_vitals_detection.sql)
 
 ### Consumer Shows No Messages
 
 - try a new consumer group
 - check offset settings
 - inspect topic lag in the Confluent Cloud UI
-- use the utility scripts in [`confluent-healthcare/consumers/`](../../../confluent-healthcare/consumers/)
+- use the utility scripts in [`patient-vitals-monitoring/consumers/`](../../../patient-vitals-monitoring/consumers/)
 
 ---
 
@@ -443,11 +449,11 @@ This alert output becomes the contract for the watsonx Orchestrate integration i
 
 ## 🔗 Resources
 
-- [Healthcare producer guide](../../../confluent-healthcare/producers/README.md)
-- [Healthcare consumer guide](../../../confluent-healthcare/consumers/README.md)
-- [Healthcare deployment guide](../../../confluent-healthcare/DEPLOYMENT_GUIDE.md)
-- [Flink execution guide](../../../confluent-healthcare/sql/flink/EXECUTION_GUIDE.md)
-- [Healthcare project README](../../../confluent-healthcare/README.md)
+- [Healthcare producer guide](../../../patient-vitals-monitoring/producers/README.md)
+- [Healthcare consumer guide](../../../patient-vitals-monitoring/consumers/README.md)
+- [Healthcare deployment guide](../../../patient-vitals-monitoring/DEPLOYMENT_GUIDE.md)
+- [Flink execution guide](../../../patient-vitals-monitoring/sql/flink/EXECUTION_GUIDE.md)
+- [Healthcare project README](../../../patient-vitals-monitoring/README.md)
 
 ---
 
@@ -455,4 +461,4 @@ This alert output becomes the contract for the watsonx Orchestrate integration i
 
 You now have a functioning raw-to-alert healthcare streaming pipeline.
 
-Continue to [Part 2: watsonx Orchestrate Agent Integration](../../part2-watsonx-orchestrate/README.md) to enrich alerts with patient context, recommendations, and care team notifications.
+Continue to [Lab3: watsonx Orchestrate Agent Integration](../../lab32-watsonx-agent-integration/README.md) to enrich alerts with patient context, recommendations, and care team notifications.
