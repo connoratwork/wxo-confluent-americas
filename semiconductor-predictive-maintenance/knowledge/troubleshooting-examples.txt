@@ -1,0 +1,52 @@
+Troubleshooting Examples
+
+Example 1: Vacuum pump vibration spike
+Observed pattern:
+- pump_vibration rises from 2.9 mm/s baseline to 6.8 mm/s
+- chamber_pressure remains near nominal
+- cycle_time_seconds increases slightly
+
+Interpretation:
+- Likely early mechanical degradation in the vacuum pump or bearing wear.
+Recommended action:
+- Inspect pump condition, mounting, and bearing health.
+- If production impact is low, align repair with the next planned downtime window.
+- Escalate sooner if vibration continues rising or pressure stability degrades.
+
+Example 2: Chamber pressure drift with cycle time increase
+Observed pattern:
+- chamber_pressure drifts from 100 Pa to 128 Pa
+- cycle_time_seconds increases from 60 to 74
+- temperature remains stable
+
+Interpretation:
+- Possible foreline restriction, valve response issue, or chamber sealing degradation.
+Recommended action:
+- Check foreline, seals, and pressure control components.
+- Review recent maintenance on vacuum path components.
+- Prioritize service before wafer quality is affected.
+
+Example 3: Multi-signal degradation
+Observed pattern:
+- pump_vibration elevated
+- chamber_pressure elevated
+- chamber_temperature elevated
+- rf_power unstable
+
+Interpretation:
+- Higher-risk condition involving multiple interacting subsystems.
+Recommended action:
+- Treat as high urgency.
+- Reduce load or pause the affected tool if process quality is at risk.
+- Escalate to remote engineering and create a work order immediately.
+
+Example 4: Temperature excursion only
+Observed pattern:
+- chamber_temperature rises above baseline
+- other metrics remain stable
+
+Interpretation:
+- Possible cooling inefficiency or thermal control drift.
+Recommended action:
+- Inspect coolant flow, thermal interface condition, and temperature control loop.
+- If excursion is modest and stable, schedule service during planned downtime.

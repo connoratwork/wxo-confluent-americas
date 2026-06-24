@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Predictive Maintenance CMMS Demo</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">CMMS</div>
+      <nav class="nav">
+        <a href="{{ url_for('dashboard') }}" class="nav-link">Work Queue</a>
+        <a href="{{ url_for('sms_inbox') }}" class="nav-link">SMS Inbox</a>
+        <a href="{{ url_for('dashboard') }}" class="nav-link">Assets</a>
+        <a href="{{ url_for('dashboard') }}" class="nav-link">Locations</a>
+        <a href="{{ url_for('dashboard') }}" class="nav-link">Service Plans</a>
+        <a href="{{ url_for('sms_inbox') }}" class="nav-link">Notifications</a>
+      </nav>
+    </aside>
+    <main class="main-content">
+      <section class="page-content">
+        {% block content %}{% endblock %}
+      </section>
+    </main>
+  </div>
+</body>
+</html>

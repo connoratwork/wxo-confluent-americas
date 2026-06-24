@@ -1,0 +1,283 @@
+{% if phone_only %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SMS Phone View</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body class="phone-only-body">
+  <div class="iphone-inbox-shell iphone-inbox-shell-phone-only">
+    <div class="iphone-frame">
+      <div class="iphone-screen">
+        <div class="iphone-statusbar">
+          <div class="iphone-status-time" id="iphone-status-time">--:--</div>
+          <div class="iphone-status-icons">
+            <span>SOS</span>
+            <span>📶</span>
+            <span>🔋</span>
+          </div>
+        </div>
+
+        <div class="iphone-lock-header">
+          <div class="iphone-lock-date" id="iphone-lock-date">Loading date...</div>
+          <div class="iphone-lock-time" id="iphone-lock-time">--:--</div>
+        </div>
+
+        <div class="iphone-notification-scroll">
+          <div class="iphone-notification-list" id="iphone-notification-list">
+            {% for record in notifications %}
+            <a class="iphone-notification-card" href="{{ url_for('issue_detail', record_id=record.record_id) }}" target="_blank" rel="noopener noreferrer">
+              <div class="iphone-notification-icon">⚠️</div>
+              <div class="iphone-notification-body">
+                <div class="iphone-notification-topline">
+                  <strong>Anomaly Detected</strong>
+                </div>
+                <div class="iphone-notification-text">
+                  <div><strong>Subsystem:</strong> {{ record.subsystem_id }}</div>
+                  <div><strong>Priority:</strong> {{ record.priority }}</div>
+                  <div><strong>Urgency:</strong> {{ record.urgency_level }}</div>
+                </div>
+              </div>
+            </a>
+            {% else %}
+            {% endfor %}
+          </div>
+        </div>
+
+        <div class="iphone-home-indicator"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const statusTime = document.getElementById("iphone-status-time");
+      const lockDate = document.getElementById("iphone-lock-date");
+      const lockTime = document.getElementById("iphone-lock-time");
+      const notificationList = document.getElementById("iphone-notification-list");
+      let lastSignature = "";
+
+      function updateClock() {
+        const now = new Date();
+
+        if (statusTime) {
+          statusTime.textContent = now.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+        }
+
+        if (lockDate) {
+          lockDate.textContent = now.toLocaleDateString([], {
+            weekday: "long",
+            month: "long",
+            day: "numeric"
+          });
+        }
+
+        if (lockTime) {
+          lockTime.textContent = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+        }
+      }
+
+      function renderNotifications(notifications) {
+        if (!notificationList) {
+          return;
+        }
+
+        if (!notifications.length) {
+          notificationList.innerHTML = "";
+          return;
+        }
+
+        notificationList.innerHTML = notifications.map((record) => `
+          <a class="iphone-notification-card" href="${record.issue_url}" target="_blank" rel="noopener noreferrer">
+            <div class="iphone-notification-icon">⚠️</div>
+            <div class="iphone-notification-body">
+              <div class="iphone-notification-topline">
+                <strong>Anomaly Detected</strong>
+              </div>
+              <div class="iphone-notification-text">
+                <div><strong>Subsystem:</strong> ${record.subsystem_id}</div>
+                <div><strong>Priority:</strong> ${record.priority}</div>
+                <div><strong>Urgency:</strong> ${record.urgency_level}</div>
+              </div>
+            </div>
+          </a>
+        `).join("");
+      }
+
+      async function pollNotifications() {
+        try {
+          const response = await fetch("/api/sms-notifications", {
+            headers: { "X-Requested-With": "XMLHttpRequest" },
+            cache: "no-store"
+          });
+
+          if (!response.ok) {
+            return;
+          }
+
+          const payload = await response.json();
+          const notifications = payload.notifications || [];
+          const signature = notifications.map((item) => item.record_id).join("|");
+
+          if (signature !== lastSignature) {
+            lastSignature = signature;
+            renderNotifications(notifications);
+          }
+        } catch (error) {
+          console.error("Failed to poll SMS notifications", error);
+        }
+      }
+
+      updateClock();
+      setInterval(updateClock, 1000);
+
+      pollNotifications();
+      setInterval(pollNotifications, 2000);
+    })();
+  </script>
+</body>
+</html>
+{% else %}
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Technician SMS Inbox</h1>
+    <p>Simulated iPhone-style lock screen for proactive anomaly notifications</p>
+  </div>
+</div>
+
+<div class="iphone-inbox-shell">
+  <div class="iphone-frame">
+    <div class="iphone-screen">
+      <div class="iphone-statusbar">
+        <div class="iphone-status-time" id="iphone-status-time">--:--</div>
+        <div class="iphone-status-icons">
+          <span>SOS</span>
+          <span>📶</span>
+          <span>🔋</span>
+        </div>
+      </div>
+
+      <div class="iphone-lock-header">
+        <div class="iphone-lock-date" id="iphone-lock-date">Loading date...</div>
+        <div class="iphone-lock-time" id="iphone-lock-time">--:--</div>
+      </div>
+
+      <div class="iphone-notification-scroll">
+        <div class="iphone-notification-list" id="iphone-notification-list">
+          {% for record in notifications %}
+          <a class="iphone-notification-card" href="{{ url_for('issue_detail', record_id=record.record_id) }}" target="_blank" rel="noopener noreferrer">
+            <div class="iphone-notification-icon">⚠️</div>
+            <div class="iphone-notification-body">
+              <div class="iphone-notification-topline">
+                <strong>Anomaly Detected</strong>
+              </div>
+              <div class="iphone-notification-text">
+                <div><strong>Subsystem:</strong> {{ record.subsystem_id }}</div>
+                <div><strong>Priority:</strong> {{ record.priority }}</div>
+                <div><strong>Urgency:</strong> {{ record.urgency_level }}</div>
+              </div>
+            </div>
+          </a>
+          {% else %}
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="iphone-home-indicator"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function () {
+    const statusTime = document.getElementById("iphone-status-time");
+    const lockDate = document.getElementById("iphone-lock-date");
+    const lockTime = document.getElementById("iphone-lock-time");
+    const notificationList = document.getElementById("iphone-notification-list");
+    let lastSignature = "";
+
+    function updateClock() {
+      const now = new Date();
+
+      if (statusTime) {
+        statusTime.textContent = now.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+      }
+
+      if (lockDate) {
+        lockDate.textContent = now.toLocaleDateString([], {
+          weekday: "long",
+          month: "long",
+          day: "numeric"
+        });
+      }
+
+      if (lockTime) {
+        lockTime.textContent = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      }
+    }
+
+    function renderNotifications(notifications) {
+      if (!notificationList) {
+        return;
+      }
+
+      if (!notifications.length) {
+        notificationList.innerHTML = "";
+        return;
+      }
+
+      notificationList.innerHTML = notifications.map((record) => `
+        <a class="iphone-notification-card" href="${record.issue_url}" target="_blank" rel="noopener noreferrer">
+          <div class="iphone-notification-icon">⚠️</div>
+          <div class="iphone-notification-body">
+            <div class="iphone-notification-topline">
+              <strong>Anomaly Detected</strong>
+            </div>
+            <div class="iphone-notification-text">
+              <div><strong>Subsystem:</strong> ${record.subsystem_id}</div>
+              <div><strong>Priority:</strong> ${record.priority}</div>
+              <div><strong>Urgency:</strong> ${record.urgency_level}</div>
+            </div>
+          </div>
+        </a>
+      `).join("");
+    }
+
+    async function pollNotifications() {
+      try {
+        const response = await fetch("/api/sms-notifications", {
+          headers: { "X-Requested-With": "XMLHttpRequest" },
+          cache: "no-store"
+        });
+
+        if (!response.ok) {
+          return;
+        }
+
+        const payload = await response.json();
+        const notifications = payload.notifications || [];
+        const signature = notifications.map((item) => item.record_id).join("|");
+
+        if (signature !== lastSignature) {
+          lastSignature = signature;
+          renderNotifications(notifications);
+        }
+      } catch (error) {
+        console.error("Failed to poll SMS notifications", error);
+      }
+    }
+
+    updateClock();
+    setInterval(updateClock, 1000);
+
+    pollNotifications();
+    setInterval(pollNotifications, 2000);
+  })();
+</script>
+{% endblock %}
+{% endif %}

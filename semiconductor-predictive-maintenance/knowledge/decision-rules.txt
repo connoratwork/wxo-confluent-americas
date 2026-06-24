@@ -1,0 +1,35 @@
+Semiconductor Maintenance Decision Rules
+
+Urgency guidance
+- CRITICAL: deviationPercent > 40 or estimatedTimeToFailureHours <= 4
+- HIGH: deviationPercent > 25 or estimatedTimeToFailureHours <= 12
+- MEDIUM: deviationPercent > 15 or estimatedTimeToFailureHours <= 24
+- LOW: below the above thresholds but still notable
+
+Recommended actions
+- CRITICAL:
+  - INSPECT_IMMEDIATELY
+  - REDUCE_LOAD
+  - ESCALATE_TO_REMOTE_ENGINEERING
+  - CREATE_WORK_ORDER
+- HIGH:
+  - CREATE_WORK_ORDER
+  - SCHEDULE_SERVICE
+  - ESCALATE_TO_REMOTE_ENGINEERING
+- MEDIUM:
+  - SCHEDULE_SERVICE
+  - MOVE_TO_NEXT_PLANNED_DOWNTIME
+- LOW:
+  - MONITOR
+
+Downtime planning guidance
+- If estimatedTimeToFailureHours <= 4, do not wait for planned downtime.
+- If estimatedTimeToFailureHours is between 5 and 12, prefer same-shift intervention.
+- If estimatedTimeToFailureHours is between 13 and 24, planned downtime may be acceptable.
+- If anomaly is stable and impact is low, recommend monitoring and reassessment.
+
+Root cause hints
+- pump_vibration + rising deviation -> possible bearing wear or imbalance
+- chamber_pressure drift -> possible vacuum leak, pump degradation, or valve instability
+- chamber_temperature excursion -> possible thermal control drift
+- rf_power instability -> possible RF generator or matching network issue

@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Work Queue</h1>
+    <p>Automatically created issue records from streaming anomaly alerts</p>
+  </div>
+</div>
+
+<div class="card">
+  <table class="records-table">
+    <thead>
+      <tr>
+        <th>Record</th>
+        <th>Status</th>
+        <th>Priority</th>
+        <th>Tool</th>
+        <th>Subsystem</th>
+        <th>Anomaly</th>
+        <th>Urgency</th>
+        <th>Created</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for record in records %}
+      <tr>
+        <td><a href="{{ url_for('issue_detail', record_id=record.record_id) }}">{{ record.record_id }}</a></td>
+        <td><span class="badge status">{{ record.status }}</span></td>
+        <td><span class="badge priority">{{ record.priority }}</span></td>
+        <td>{{ record.tool_id }}</td>
+        <td>{{ record.subsystem_id }}</td>
+        <td>{{ record.anomaly_type }}</td>
+        <td>{{ record.urgency_level }}</td>
+        <td>{{ record.created_at }}</td>
+      </tr>
+      {% else %}
+      <tr>
+        <td colspan="8">No issue records found. Seed sample data or start the notification consumer.</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

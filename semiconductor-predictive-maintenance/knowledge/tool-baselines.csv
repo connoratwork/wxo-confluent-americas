@@ -1,0 +1,6 @@
+toolId,chamberId,subsystemId,metricName,baselineValue,unit,notes
+ETCH-TOOL-07,C2,VACUUM_PUMP,pump_vibration,2.8,mm/s,Normal steady-state vibration baseline
+ETCH-TOOL-07,C2,PROCESS_CHAMBER,chamber_pressure,100,Pa,Nominal chamber pressure during main etch
+ETCH-TOOL-07,C2,THERMAL_CONTROL,chamber_temperature,85,C,Nominal chamber temperature
+ETCH-TOOL-07,C2,RF_GENERATOR,rf_power,1000,W,Nominal RF power output
+ETCH-TOOL-07,C2,PROCESS_CONTROLLER,cycle_time_seconds,60,sec,Expected cycle time under normal load

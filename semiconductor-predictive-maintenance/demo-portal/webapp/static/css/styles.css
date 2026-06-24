@@ -1,0 +1,669 @@
+:root {
+  --bg: #f3f6fb;
+  --panel: #ffffff;
+  --border: #d7dee9;
+  --text: #1f2937;
+  --muted: #5b677a;
+  --nav: #1f3a5f;
+  --nav-dark: #162b47;
+  --accent: #2f6fed;
+  --critical: #b42318;
+  --high: #d97706;
+  --medium: #2563eb;
+  --low: #4b5563;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, Helvetica, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.phone-only-body {
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at 20% 20%, rgba(59, 130, 246, 0.18), transparent 24%),
+    radial-gradient(circle at 80% 25%, rgba(16, 185, 129, 0.16), transparent 22%),
+    linear-gradient(180deg, #eaf1fb 0%, #dfe9f7 100%);
+}
+
+.app-shell {
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  min-height: 100vh;
+}
+
+.sidebar {
+  background: linear-gradient(180deg, var(--nav), var(--nav-dark));
+  color: white;
+  padding: 24px 18px;
+}
+
+.brand {
+  font-size: 20px;
+  font-weight: 700;
+  margin-bottom: 24px;
+}
+
+.nav {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.nav-link {
+  color: #dbe7ff;
+  text-decoration: none;
+  padding: 10px 12px;
+  border-radius: 6px;
+}
+
+.nav-link:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.main-content {
+  display: flex;
+  flex-direction: column;
+}
+
+.topbar {
+  background: white;
+  border-bottom: 1px solid var(--border);
+  padding: 18px 24px;
+}
+
+.topbar-title {
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.topbar-subtitle {
+  color: var(--muted);
+  margin-top: 4px;
+}
+
+.page-content {
+  padding: 24px;
+}
+
+.page-header h1 {
+  margin: 0 0 6px 0;
+}
+
+.page-header p {
+  margin: 0 0 20px 0;
+  color: var(--muted);
+}
+
+.card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 18px;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+}
+
+.records-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.records-table th,
+.records-table td {
+  text-align: left;
+  padding: 12px 10px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+
+.records-table th {
+  color: var(--muted);
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.badge {
+  display: inline-block;
+  padding: 4px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  background: #e5e7eb;
+}
+
+.detail-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+
+.full-width {
+  grid-column: 1 / -1;
+}
+
+.field-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px 18px;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.action-list {
+  margin-top: 0;
+}
+
+.summary-box,
+.chat-placeholder {
+  margin-top: 16px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #f8fafc;
+}
+
+.chat-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.chat-window {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  height: 520px;
+  overflow-y: auto;
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: linear-gradient(180deg, #f8fbff 0%, #eef4fb 100%);
+}
+
+.chat-row {
+  display: flex;
+  width: 100%;
+}
+
+.chat-row-user {
+  justify-content: flex-end;
+}
+
+.chat-row-assistant {
+  justify-content: flex-start;
+}
+
+.chat-bubble {
+  max-width: 72%;
+  padding: 12px 14px;
+  border-radius: 18px;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.08);
+}
+
+.chat-bubble p {
+  margin: 8px 0;
+  white-space: pre-wrap;
+  line-height: 1.45;
+}
+
+.chat-bubble small {
+  display: block;
+  margin-top: 8px;
+  color: var(--muted);
+}
+
+.chat-bubble-user {
+  background: var(--accent);
+  color: white;
+  border-bottom-right-radius: 6px;
+}
+
+.chat-bubble-user small,
+.chat-bubble-user .chat-meta,
+.chat-bubble-user .chat-meta span {
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.chat-bubble-assistant {
+  background: white;
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-bottom-left-radius: 6px;
+}
+
+.chat-bubble-thinking {
+  background: #f8fafc;
+}
+
+.thinking-text {
+  color: var(--muted);
+  font-style: italic;
+}
+
+.chat-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.chat-empty-state {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.chat-composer {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: #ffffff;
+}
+
+.chat-composer textarea {
+  width: 100%;
+  resize: vertical;
+  min-height: 84px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font: inherit;
+  color: var(--text);
+  background: #fbfdff;
+}
+
+.chat-composer-actions {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.chat-composer button {
+  border: 0;
+  border-radius: 10px;
+  background: var(--accent);
+  color: white;
+  padding: 10px 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.chat-composer button:hover {
+  opacity: 0.95;
+}
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+.iphone-inbox-shell {
+  display: flex;
+  justify-content: center;
+  padding: 12px 0 24px;
+}
+
+.iphone-inbox-shell-phone-only {
+  min-height: 100vh;
+  align-items: center;
+  padding: 24px;
+}
+
+.iphone-frame {
+  width: 390px;
+  max-width: 100%;
+  height: 844px;
+  border-radius: 42px;
+  padding: 14px;
+  background: #111827;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.35);
+}
+
+.iphone-screen {
+  position: relative;
+  height: 816px;
+  border-radius: 32px;
+  overflow: hidden;
+  padding: 18px 18px 28px;
+  color: #f8fafc;
+  background:
+    radial-gradient(circle at 20% 20%, rgba(59, 130, 246, 0.55), transparent 28%),
+    radial-gradient(circle at 80% 25%, rgba(16, 185, 129, 0.45), transparent 24%),
+    radial-gradient(circle at 30% 78%, rgba(250, 204, 21, 0.35), transparent 26%),
+    radial-gradient(circle at 78% 72%, rgba(37, 99, 235, 0.45), transparent 24%),
+    linear-gradient(135deg, #1d4ed8 0%, #0f766e 45%, #1e3a8a 100%);
+}
+
+.iphone-screen::before {
+  content: "";
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 132px;
+  height: 28px;
+  border-radius: 18px;
+  background: rgba(15, 23, 42, 0.92);
+}
+
+.iphone-statusbar {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 8px 0;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.iphone-status-icons {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.iphone-lock-header {
+  position: relative;
+  z-index: 1;
+  text-align: center;
+  padding: 34px 0 22px;
+}
+
+.iphone-lock-date {
+  font-size: 22px;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.iphone-lock-time {
+  margin-top: 6px;
+  font-size: 96px;
+  line-height: 0.95;
+  font-weight: 300;
+  letter-spacing: -0.06em;
+}
+
+.iphone-notification-scroll {
+  position: relative;
+  z-index: 1;
+  height: 500px;
+  margin-top: 8px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.iphone-notification-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+
+.iphone-notification-scroll::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.28);
+  border-radius: 999px;
+}
+
+.iphone-notification-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.iphone-notification-card {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  padding: 16px 18px;
+  border-radius: 24px;
+  color: #ffffff;
+  text-decoration: none;
+  background: rgba(15, 23, 42, 0.42);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.18);
+}
+
+.iphone-notification-card:hover {
+  text-decoration: none;
+  background: rgba(15, 23, 42, 0.52);
+}
+
+.iphone-notification-icon {
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.iphone-notification-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.iphone-notification-topline {
+  display: flex;
+  margin-bottom: 8px;
+}
+
+.iphone-notification-topline strong {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.iphone-notification-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 15px;
+  line-height: 1.35;
+  color: rgba(255, 255, 255, 0.94);
+}
+
+.iphone-notification-empty {
+  padding: 18px;
+  border-radius: 24px;
+  background: rgba(15, 23, 42, 0.42);
+  color: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+.iphone-home-indicator {
+  position: absolute;
+  left: 50%;
+  bottom: 10px;
+  transform: translateX(-50%);
+  width: 140px;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+}
+
+@media (max-width: 900px) {
+  .detail-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .field-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .chat-bubble {
+    max-width: 88%;
+  }
+}
+
+@media (max-width: 480px) {
+  .page-content {
+    padding: 14px;
+  }
+
+  .iphone-frame {
+    width: 100%;
+    height: 760px;
+    border-radius: 28px;
+    padding: 10px;
+  }
+
+  .iphone-screen {
+    height: 740px;
+    border-radius: 22px;
+    padding: 16px 14px 24px;
+  }
+
+  .iphone-notification-scroll {
+    height: 470px;
+  }
+
+  .iphone-lock-time {
+    font-size: 72px;
+  }
+
+  .iphone-notification-card {
+    padding: 14px;
+    border-radius: 20px;
+  }
+
+  .iphone-notification-topline {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+.iphone-notification-icon {
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.iphone-notification-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.iphone-notification-topline {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: baseline;
+  margin-bottom: 8px;
+}
+
+.iphone-notification-topline strong {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.iphone-notification-topline span {
+  flex: 0 0 auto;
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.iphone-notification-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 15px;
+  line-height: 1.35;
+  color: rgba(255, 255, 255, 0.94);
+}
+
+.iphone-notification-empty {
+  padding: 18px;
+  border-radius: 24px;
+  background: rgba(15, 23, 42, 0.42);
+  color: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+.iphone-home-indicator {
+  position: absolute;
+  left: 50%;
+  bottom: 10px;
+  transform: translateX(-50%);
+  width: 140px;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+}
+
+@media (max-width: 900px) {
+  .detail-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .field-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .chat-bubble {
+    max-width: 88%;
+  }
+}
+
+@media (max-width: 480px) {
+  .page-content {
+    padding: 14px;
+  }
+
+  .iphone-frame {
+    width: 100%;
+    min-height: 760px;
+    border-radius: 28px;
+    padding: 10px;
+  }
+
+  .iphone-screen {
+    min-height: 740px;
+    border-radius: 22px;
+    padding: 16px 14px 24px;
+  }
+
+  .iphone-lock-time {
+    font-size: 72px;
+  }
+
+  .iphone-notification-card {
+    padding: 14px;
+    border-radius: 20px;
+  }
+
+  .iphone-notification-topline {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+/* Made with Bob */

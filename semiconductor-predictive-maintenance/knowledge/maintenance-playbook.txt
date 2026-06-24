@@ -1,0 +1,30 @@
+Semiconductor Maintenance Playbook
+
+Scenario: Vacuum pump vibration anomaly
+- Inspect pump vibration trend and compare against baseline.
+- Check for recent maintenance activity on the pump.
+- Inspect bearings, mounts, and alignment.
+- Review chamber pressure stability for correlated degradation.
+- If deviation is severe or accelerating, reduce load and schedule intervention.
+
+Scenario: Chamber pressure drift
+- Verify pressure sensor health and calibration.
+- Inspect vacuum integrity, seals, and valves.
+- Review pump performance and recent service history.
+- If pressure drift is correlated with vibration increase, treat as elevated risk.
+
+Scenario: Chamber temperature excursion
+- Inspect thermal control loop and heater/chiller behavior.
+- Verify recipe conditions and recent process changes.
+- If temperature exceeds control limits repeatedly, schedule service.
+
+Scenario: RF power instability
+- Inspect RF generator output stability.
+- Review matching network behavior.
+- Check for process impact and repeated excursions.
+
+Technician guidance principles
+- Prefer evidence-based triage.
+- Distinguish between immediate intervention and planned downtime.
+- Escalate when multiple signals degrade together.
+- Keep summaries concise and operational.

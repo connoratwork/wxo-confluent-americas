@@ -1,0 +1,274 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Issue Record {{ record.record_id }}</h1>
+    <p>Proactively created predictive maintenance issue</p>
+  </div>
+</div>
+
+<div class="detail-grid">
+  <section class="card">
+    <h2>Record Summary</h2>
+    <div class="field-grid">
+      <div><strong>Status:</strong> {{ record.status }}</div>
+      <div><strong>Priority:</strong> {{ record.priority }}</div>
+      <div><strong>Tool:</strong> {{ record.tool_id }}</div>
+      <div><strong>Chamber:</strong> {{ record.chamber_id }}</div>
+      <div><strong>Subsystem:</strong> {{ record.subsystem_id }}</div>
+      <div><strong>Anomaly:</strong> {{ record.anomaly_type }}</div>
+      <div><strong>Severity:</strong> {{ record.severity }}</div>
+      <div><strong>Urgency:</strong> {{ record.urgency_level }} ({{ record.urgency_score }})</div>
+      <div><strong>Assigned To:</strong> {{ record.assigned_to }}</div>
+      <div><strong>Site:</strong> {{ record.site_id }}</div>
+      <div><strong>Line:</strong> {{ record.line_id }}</div>
+      <div><strong>Created:</strong> {{ record.created_at }}</div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Diagnostics</h2>
+    <div class="stack">
+      <div><strong>Likely Cause:</strong> {{ record.likely_cause }}</div>
+      <div><strong>Failure Mode:</strong> {{ record.failure_mode }}</div>
+      <div><strong>Operational Risk:</strong> {{ record.operational_risk }}</div>
+      <div><strong>Downtime Recommendation:</strong> {{ record.downtime_recommendation }}</div>
+      <div><strong>Escalation Required:</strong> {{ record.escalation_required }}</div>
+      <div><strong>Explanation:</strong> {{ record.explanation }}</div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Technician Execution Plan</h2>
+    <ul class="action-list">
+      {% set ns = namespace(has_visible_actions=false) %}
+      {% for action in record.recommended_actions %}
+      {% set normalized_action = action|lower %}
+      {% if 'schedule service' not in normalized_action
+            and 'move to next planned downtime' not in normalized_action
+            and 'next planned downtime' not in normalized_action
+            and 'planned downtime' not in normalized_action
+            and 'monitor only' not in normalized_action
+            and 'create work order' not in normalized_action
+            and 'create_work_order' not in normalized_action
+            and 'escalate to remote engineering' not in normalized_action
+            and 'escalate_to_remote_engineering' not in normalized_action
+            and 'remote engineering' not in normalized_action
+            and 'remote_engineering' not in normalized_action
+            and 'escalation' not in normalized_action %}
+      {% set ns.has_visible_actions = true %}
+      <li>{{ action }}</li>
+      {% endif %}
+      {% endfor %}
+      {% if not ns.has_visible_actions %}
+      <li>No technician execution steps available.</li>
+      {% endif %}
+    </ul>
+    <div class="summary-box">
+      <strong>Technician Summary</strong>
+      <p>{{ record.technician_summary }}</p>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Notification</h2>
+    <div class="stack">
+      <div><strong>Notification Status:</strong> {{ record.notification_status }}</div>
+      <div><strong>Deep Link:</strong> <a href="{{ record.deep_link_url }}">{{ record.deep_link_url }}</a></div>
+      <div><strong>SMS Message:</strong> {{ record.sms_message }}</div>
+    </div>
+  </section>
+
+  <section class="card full-width">
+    <h2>Technician Assistant</h2>
+    <p>Ask follow-up questions about this issue record.</p>
+
+    <div class="chat-shell">
+      <div class="chat-window" id="chat-window">
+        <div id="chat-empty-state" class="chat-empty-state{% if chat_messages %} hidden{% endif %}">
+          <strong>No conversation yet</strong>
+          <p>Submit a question to start the technician Q&A history for this issue.</p>
+        </div>
+
+        <div id="chat-messages">
+          {% for message in chat_messages %}
+          <div class="chat-row {% if message.role == 'technician' %}chat-row-user{% else %}chat-row-assistant{% endif %}">
+            <div class="chat-bubble {% if message.role == 'technician' %}chat-bubble-user{% else %}chat-bubble-assistant{% endif %}">
+              <div class="chat-meta">
+                <strong>{% if message.role == "technician" %}You{% else %}Technician Q&A Agent{% endif %}</strong>
+                {% if message.response_label %}
+                <span>Answered by: {{ message.response_label }}</span>
+                {% endif %}
+              </div>
+              <p>{{ message.content }}</p>
+              <small>{{ message.created_at }}</small>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <form method="post" action="javascript:void(0)" onsubmit="return false;" class="chat-composer" id="chat-form">
+        <label for="question"><strong>Question</strong></label>
+        <textarea id="question" name="question" rows="3" placeholder="What should I inspect first?"></textarea>
+        <div class="chat-composer-actions">
+          <button type="submit" id="chat-submit-button">Ask Assistant</button>
+          {% if wxo_ui_agent_url %}
+          <a href="{{ wxo_ui_agent_url }}" target="_blank" rel="noopener noreferrer">Continue in watsonx Orchestrate</a>
+          <span class="chat-handoff-note">Opens the technician agent in Orchestrate with issue context and prior web-app chat history.</span>
+          {% endif %}
+        </div>
+      </form>
+    </div>
+
+    <script>
+      window.__demoPortalChatSubmit = async function (event) {
+        if (event) {
+          event.preventDefault();
+          event.stopPropagation();
+        }
+
+        const form = document.getElementById("chat-form");
+        const textarea = document.getElementById("question");
+        const chatWindow = document.getElementById("chat-window");
+        const chatMessages = document.getElementById("chat-messages");
+        const emptyState = document.getElementById("chat-empty-state");
+        const submitButton = document.getElementById("chat-submit-button");
+
+        if (!form || !textarea || !chatWindow || !chatMessages || !submitButton) {
+          return false;
+        }
+
+        function escapeHtml(value) {
+          const div = document.createElement("div");
+          div.textContent = String(value);
+          return div.innerHTML;
+        }
+
+        function appendMessage(message) {
+          const isTechnician = message.role === "technician";
+          const row = document.createElement("div");
+          row.className = "chat-row " + (isTechnician ? "chat-row-user" : "chat-row-assistant");
+
+          const label = isTechnician ? "You" : "Technician Q&A Agent";
+          const responseLabel = message.response_label
+            ? `<span>Answered by: ${escapeHtml(message.response_label)}</span>`
+            : "";
+
+          row.innerHTML = `
+            <div class="chat-bubble ${isTechnician ? "chat-bubble-user" : "chat-bubble-assistant"}">
+              <div class="chat-meta">
+                <strong>${label}</strong>
+                ${responseLabel}
+              </div>
+              <p>${escapeHtml(message.content)}</p>
+              <small>${escapeHtml(message.created_at)}</small>
+            </div>
+          `;
+
+          chatMessages.appendChild(row);
+          chatWindow.scrollTop = chatWindow.scrollHeight;
+          return row;
+        }
+
+        function appendThinkingMessage() {
+          const row = document.createElement("div");
+          row.className = "chat-row chat-row-assistant";
+          row.innerHTML = `
+            <div class="chat-bubble chat-bubble-assistant chat-bubble-thinking">
+              <div class="chat-meta">
+                <strong>Technician Q&A Agent</strong>
+              </div>
+              <p class="thinking-text">Thinking...</p>
+            </div>
+          `;
+          chatMessages.appendChild(row);
+          chatWindow.scrollTop = chatWindow.scrollHeight;
+          return row;
+        }
+
+        if (emptyState) {
+          emptyState.classList.add("hidden");
+        }
+
+        const question = textarea.value.trim();
+        if (!question) {
+          return false;
+        }
+
+        appendMessage({
+          role: "technician",
+          content: question,
+          created_at: new Date().toLocaleString(),
+          response_label: ""
+        });
+        textarea.value = "";
+
+        const thinkingRow = appendThinkingMessage();
+
+        submitButton.disabled = true;
+        submitButton.textContent = "Asking...";
+
+        const formData = new FormData();
+        formData.append("question", question);
+
+        try {
+          const response = await fetch(window.location.pathname, {
+            method: "POST",
+            headers: {
+              "X-Requested-With": "XMLHttpRequest",
+              "Accept": "application/json"
+            },
+            body: formData,
+            credentials: "same-origin"
+          });
+
+          const contentType = response.headers.get("content-type") || "";
+          if (!response.ok || !contentType.includes("application/json")) {
+            throw new Error("Unexpected non-AJAX response");
+          }
+
+          const payload = await response.json();
+          if (thinkingRow && thinkingRow.parentNode) {
+            thinkingRow.parentNode.removeChild(thinkingRow);
+          }
+          appendMessage(payload.assistant_message);
+          textarea.focus();
+        } catch (error) {
+          console.error("Chat AJAX submit failed; staying on page.", error);
+          if (thinkingRow && thinkingRow.parentNode) {
+            thinkingRow.parentNode.removeChild(thinkingRow);
+          }
+          appendMessage({
+            role: "assistant",
+            content: "I could not retrieve a response just now. Please try again.",
+            created_at: new Date().toLocaleString(),
+            response_label: "UI error handler"
+          });
+        } finally {
+          submitButton.disabled = false;
+          submitButton.textContent = "Ask Assistant";
+        }
+
+        return false;
+      };
+
+      (function () {
+        const form = document.getElementById("chat-form");
+        const chatWindow = document.getElementById("chat-window");
+
+        if (chatWindow) {
+          chatWindow.scrollTop = chatWindow.scrollHeight;
+        }
+
+        if (!form) {
+          return;
+        }
+
+        form.addEventListener("submit", window.__demoPortalChatSubmit, true);
+      })();
+    </script>
+  </section>
+</div>
+{% endblock %}

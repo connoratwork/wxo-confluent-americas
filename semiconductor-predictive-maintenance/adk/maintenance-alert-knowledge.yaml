@@ -1,0 +1,15 @@
+spec_version: v1
+kind: knowledge_base
+name: maintenance_alert_knowledge
+description: Reference material for interpreting semiconductor equipment anomaly alerts, applying predictive maintenance decision rules, and recommending technician actions that reduce unscheduled downtime.
+documents:
+  - path: ../knowledge/agent-guardrails.txt
+  - path: ../knowledge/decision-rules.txt
+  - path: ../knowledge/maintenance-playbook.txt
+  - path: ../knowledge/tool-baselines.csv
+  - path: ../knowledge/service-history-summary.txt
+  - path: ../knowledge/troubleshooting-examples.txt
+vector_index:
+  embeddings_model_name: ibm/slate-125m-english-rtrvr-v2
+
+# Made with Bob

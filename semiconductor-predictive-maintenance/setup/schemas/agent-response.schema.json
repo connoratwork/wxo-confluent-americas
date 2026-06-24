@@ -1,0 +1,110 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "MaintenanceAnomalyAgentResponse",
+  "description": "Schema for Semiconductor Maintenance Alert Processor agent response from watsonx Orchestrate",
+  "type": "object",
+  "required": [
+    "alertId",
+    "toolId",
+    "chamberId",
+    "subsystemId",
+    "anomalyType",
+    "severity",
+    "maintenanceAnalysis",
+    "agentDecision",
+    "technicianSummary",
+    "explanation"
+  ],
+  "properties": {
+    "alertId": {
+      "type": "string",
+      "description": "Original alert ID"
+    },
+    "toolId": {
+      "type": "string",
+      "description": "Semiconductor tool identifier"
+    },
+    "chamberId": {
+      "type": "string",
+      "description": "Processing chamber identifier"
+    },
+    "subsystemId": {
+      "type": "string",
+      "description": "Subsystem identifier"
+    },
+    "anomalyType": {
+      "type": "string",
+      "description": "Detected anomaly type"
+    },
+    "severity": {
+      "type": "string",
+      "description": "Original alert severity"
+    },
+    "maintenanceAnalysis": {
+      "type": "object",
+      "required": [
+        "baselineValue",
+        "currentValue",
+        "deviationPercent",
+        "anomalyScore",
+        "anomalyTrend",
+        "likelyFailureMode",
+        "operationalRisk"
+      ],
+      "properties": {
+        "baselineValue": {"type": "number"},
+        "currentValue": {"type": "number"},
+        "deviationPercent": {"type": "number"},
+        "anomalyScore": {"type": "number"},
+        "anomalyTrend": {"type": "string"},
+        "likelyFailureMode": {"type": "string"},
+        "operationalRisk": {"type": "string"}
+      },
+      "additionalProperties": false
+    },
+    "agentDecision": {
+      "type": "object",
+      "required": [
+        "urgencyLevel",
+        "urgencyScore",
+        "recommendedActions",
+        "downtimeRecommendation",
+        "likelyCause",
+        "escalationRequired"
+      ],
+      "properties": {
+        "urgencyLevel": {
+          "type": "string",
+          "enum": ["CRITICAL", "HIGH", "MEDIUM", "LOW"]
+        },
+        "urgencyScore": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 10
+        },
+        "recommendedActions": {
+          "type": "array",
+          "items": {"type": "string"}
+        },
+        "downtimeRecommendation": {
+          "type": "string",
+          "enum": ["IMMEDIATE_INTERVENTION", "NEXT_PLANNED_DOWNTIME", "MONITOR_ONLY"]
+        },
+        "likelyCause": {
+          "type": "string"
+        },
+        "escalationRequired": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "technicianSummary": {
+      "type": "string"
+    },
+    "explanation": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": false
+}

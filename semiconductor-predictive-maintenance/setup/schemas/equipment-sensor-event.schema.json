@@ -1,0 +1,163 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "SemiconductorEquipmentSensorEvent",
+  "description": "Schema for semiconductor equipment sensor events used for real-time anomaly detection and predictive maintenance workflows",
+  "type": "object",
+  "required": [
+    "eventId",
+    "eventType",
+    "eventTime",
+    "fabId",
+    "customerSiteId",
+    "lineId",
+    "toolId",
+    "chamberId",
+    "subsystemId",
+    "equipmentType",
+    "sensorType",
+    "metricName",
+    "metricValue",
+    "metricUnit",
+    "operatingState",
+    "baselineValue",
+    "upperControlLimit",
+    "lowerControlLimit"
+  ],
+  "properties": {
+    "eventId": {
+      "type": "string",
+      "description": "Unique identifier for this sensor event"
+    },
+    "eventType": {
+      "type": "string",
+      "enum": [
+        "SENSOR_READING",
+        "STATE_CHANGE",
+        "ALARM",
+        "MAINTENANCE_EVENT",
+        "PROCESS_EVENT"
+      ],
+      "description": "Type of equipment event"
+    },
+    "eventTime": {
+      "type": "integer",
+      "description": "Event timestamp in milliseconds since epoch"
+    },
+    "fabId": {
+      "type": "string",
+      "description": "Identifier for the fab where the equipment is installed"
+    },
+    "customerSiteId": {
+      "type": "string",
+      "description": "Customer site identifier"
+    },
+    "lineId": {
+      "type": "string",
+      "description": "Production line identifier"
+    },
+    "toolId": {
+      "type": "string",
+      "description": "Unique identifier for the semiconductor manufacturing tool"
+    },
+    "chamberId": {
+      "type": "string",
+      "description": "Processing chamber identifier within the tool"
+    },
+    "subsystemId": {
+      "type": "string",
+      "description": "Subsystem identifier such as vacuum pump, RF generator, or thermal control"
+    },
+    "equipmentType": {
+      "type": "string",
+      "description": "Equipment type such as etch, deposition, lithography, or metrology"
+    },
+    "recipeId": {
+      "type": "string",
+      "description": "Recipe identifier active when the event was generated"
+    },
+    "processStep": {
+      "type": "string",
+      "description": "Process step associated with the event"
+    },
+    "sensorType": {
+      "type": "string",
+      "enum": [
+        "TEMPERATURE",
+        "VIBRATION",
+        "PRESSURE",
+        "FLOW",
+        "POWER",
+        "THROUGHPUT",
+        "CYCLE_TIME",
+        "VACUUM",
+        "CURRENT",
+        "VOLTAGE"
+      ],
+      "description": "Type of sensor producing the measurement"
+    },
+    "metricName": {
+      "type": "string",
+      "description": "Specific metric name such as pump_vibration, chamber_pressure, rf_power, or cycle_time_seconds"
+    },
+    "metricValue": {
+      "type": "number",
+      "description": "Observed sensor value"
+    },
+    "metricUnit": {
+      "type": "string",
+      "description": "Measurement unit such as C, Pa, mm/s, W, sec, or wafers_per_hour"
+    },
+    "operatingState": {
+      "type": "string",
+      "enum": [
+        "IDLE",
+        "RUNNING",
+        "STARTUP",
+        "SHUTDOWN",
+        "MAINTENANCE",
+        "FAULT"
+      ],
+      "description": "Current operating state of the equipment"
+    },
+    "maintenanceState": {
+      "type": "string",
+      "enum": [
+        "NORMAL",
+        "INSPECTION_DUE",
+        "SERVICE_SCHEDULED",
+        "UNDER_MAINTENANCE",
+        "RETURNED_TO_SERVICE"
+      ],
+      "description": "Current maintenance lifecycle state"
+    },
+    "baselineValue": {
+      "type": "number",
+      "description": "Expected baseline value for this metric under normal operating conditions"
+    },
+    "upperControlLimit": {
+      "type": "number",
+      "description": "Upper control limit for the metric"
+    },
+    "lowerControlLimit": {
+      "type": "number",
+      "description": "Lower control limit for the metric"
+    },
+    "alertCode": {
+      "type": "string",
+      "description": "Optional equipment alert or alarm code associated with the event"
+    },
+    "severityHint": {
+      "type": "string",
+      "enum": ["LOW", "MEDIUM", "HIGH", "CRITICAL"],
+      "description": "Optional severity hint from the source system"
+    },
+    "metadata": {
+      "type": "object",
+      "description": "Additional metadata for the event",
+      "additionalProperties": {
+        "type": "string"
+      }
+    }
+  },
+  "additionalProperties": false
+}

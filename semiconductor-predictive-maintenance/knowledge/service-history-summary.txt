@@ -1,0 +1,21 @@
+Service History Summary
+
+Tool: ETCH-TOOL-07
+Chamber: C2
+
+Recent observations:
+- Two prior maintenance tickets referenced elevated vacuum pump vibration after extended high-throughput runs.
+- One prior incident linked chamber pressure instability to a partially restricted foreline.
+- RF power instability was previously associated with connector wear and intermittent grounding issues.
+- Temperature excursions have historically followed degraded thermal interface material and reduced coolant flow.
+
+Maintenance patterns:
+- Vibration issues often worsen gradually over several hours before crossing critical thresholds.
+- Pressure drift combined with longer cycle times is a stronger indicator of process degradation than pressure drift alone.
+- Multi-signal anomalies should be treated as higher urgency because they often indicate subsystem interaction rather than isolated sensor noise.
+
+Recommended technician posture:
+- Verify whether the anomaly is persistent across multiple readings.
+- Compare the affected metric against baseline values and recent service notes.
+- Prefer planned downtime when severity is medium and process quality is not yet at risk.
+- Escalate immediately when safety, wafer quality, or tool availability is at risk.
